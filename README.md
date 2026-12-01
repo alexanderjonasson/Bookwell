@@ -1,6 +1,6 @@
 # Bookwell – Booking App
 
-[![CI](https://github.com/alexanderjonasson/booking-app/actions/workflows/ci.yml/badge.svg)](https://github.com/alexanderjonasson/booking-app/actions/workflows/ci.yml)
+[![CI](https://github.com/alexanderjonasson/Bookwell/actions/workflows/ci.yml/badge.svg)](https://github.com/alexanderjonasson/Bookwell/actions/workflows/ci.yml)
 
 A full-stack booking app for small businesses. The business adds services and available times, and customers sign in to book a time, leave a message and cancel if plans change.
 
@@ -76,8 +76,8 @@ The project has **28 unit tests** and **25 end-to-end tests**, and all of them r
 You need Node.js 24 and Docker Desktop.
 
 ```bash
-git clone https://github.com/alexanderjonasson/booking-app.git
-cd booking-app
+git clone https://github.com/alexanderjonasson/Bookwell.git
+cd Bookwell
 npm install
 cp .env.example .env
 ```
