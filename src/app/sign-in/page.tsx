@@ -1,4 +1,6 @@
+import { DemoSignIn } from "@/components/DemoSignIn";
 import { SignInForm } from "@/components/SignInForm";
+import { isDemoMode } from "@/lib/demo";
 import { card, mutedText } from "@/lib/ui";
 
 export default function SignInPage() {
@@ -10,6 +12,7 @@ export default function SignInPage() {
           Welcome back! Sign in to book a time.
         </p>
         <SignInForm />
+        {isDemoMode() && <DemoSignIn />}
       </div>
     </main>
   );

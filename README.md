@@ -8,7 +8,7 @@ I built it to practise the parts that real products need beyond the basics: user
 
 By [Alexander Jonasson](https://github.com/alexanderjonasson).
 
-**Live demo:** [bookwell-zeta.vercel.app](https://bookwell-zeta.vercel.app) – sign in as `admin@example.com` or `customer@example.com` with the password `demo-password`. The demo data resets every night.
+**Live demo:** [bookwell-zeta.vercel.app](https://bookwell-zeta.vercel.app) – press **Demo admin** or **Demo customer** on the sign-in page to try it without signing up. The demo data resets every night.
 
 ![Start page for a signed in customer](docs/home.png)
 
@@ -37,6 +37,7 @@ By [Alexander Jonasson](https://github.com/alexanderjonasson).
 
 - A time can never be booked twice, not even if two customers confirm at the same moment
 - Customers can only cancel their own bookings, and only admins can reach the admin pages
+- One-click demo accounts on the live demo, switched off everywhere else
 - Light and dark mode that follows the system setting
 - Works on mobile, with a keyboard and with a screen reader
 
@@ -58,7 +59,7 @@ By [Alexander Jonasson](https://github.com/alexanderjonasson).
 
 - **Roles are checked on the server.** All checks of who is signed in live in a small data access layer (`src/lib/dal.ts`), marked `server-only`. Every page and every Server Action calls it, so hiding a button is never the only protection.
 - **No double bookings.** `Booking.timeSlotId` is `@unique` in the database. Checking "is this time free?" in code is not enough when two requests arrive at the same time, so the database has the final say and the app turns the error into a friendly message.
-- **Only the auth endpoints the app uses are open.** Better Auth comes with many endpoints, such as change password and delete user, and they can be called over HTTP even when the app has no page for them. On a demo where everyone shares the same accounts, a visitor could change the demo password and lock everyone else out. An allow list (`src/lib/auth-paths.ts`) lets through only sign-up, sign-in, sign-out and the session, and answers 404 to everything else, including endpoints a future version might add. An end-to-end test checks it as a signed-in user.
+- **Only the auth endpoints the app uses are open.** Better Auth comes with many endpoints, such as change password and delete user, and they can be called over HTTP even when the app has no page for them. On a demo where everyone shares the same accounts, a visitor could change the demo password and lock everyone else out. An allow list (`src/lib/auth-paths.ts`) lets through only sign-up, sign-in, sign-out and the session, and answers 404 to everything else, including endpoints a future version might add. An end-to-end test checks it as a signed-in user. That is also what makes the one-click demo accounts safe: they only work when `DEMO_MODE=true`, and nobody can change them.
 - **Services decide the length.** Every time belongs to a service, and its end time is calculated from the service's length. Removed services are hidden instead of deleted, so old bookings still work.
 - **One time zone for everything.** Times are entered and shown in Europe/Stockholm, wherever the server runs. Cloud servers usually run in UTC, so leaving it to the server would move every time by one or two hours. The unit tests check winter time, summer time and the days the clocks change, and give the same result in any time zone.
 - **Data migrations.** When times were linked to services, existing times got a general "Appointment" service in the same migration, so no data was lost.
@@ -66,10 +67,10 @@ By [Alexander Jonasson](https://github.com/alexanderjonasson).
 
 ## Testing and accessibility
 
-The project has **31 unit tests** and **27 end-to-end tests**, and all of them run in CI on every push.
+The project has **33 unit tests** and **29 end-to-end tests**, and all of them run in CI on every push.
 
 - **Unit tests** (Vitest) cover the validation rules, for example that a time can't be in the past and that the end time is calculated correctly.
-- **End-to-end tests** (Playwright) use a real browser against a production build and a separate test database. They cover booking and cancelling, two customers booking the same time, roles, the admin pages, and that account-changing auth endpoints are closed.
+- **End-to-end tests** (Playwright) use a real browser against a production build in demo mode, the way the live demo runs, and a separate test database. They cover booking and cancelling, two customers booking the same time, roles, the admin pages, and that account-changing auth endpoints are closed.
 - **Accessibility tests** use axe-core to check every main page against WCAG 2.1 AA, in both light and dark mode. The app also has a skip link, visible focus rings, labels on every input and buttons that say what they do to screen readers (for example "Book Consultation Tue 1 Dec, 09:00–09:45").
 
 ## Getting started

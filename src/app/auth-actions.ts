@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { APIError } from "better-auth/api";
 import { auth } from "@/lib/auth";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD, isDemoAccount, isDemoMode } from "@/lib/demo";
 
 // The typed values are sent back on error, so the form can show them again
 // (React empties a form after its action has run)
@@ -52,6 +53,34 @@ export async function signIn(
   }
 
   redirect("/");
+}
+
+export type DemoSignInState = { error: string } | null;
+
+// One-click sign-in to a shared demo account. Only works on the live demo.
+export async function signInAsDemo(
+  _prevState: DemoSignInState,
+  formData: FormData,
+): Promise<DemoSignInState> {
+  const account = formData.get("account");
+  if (!isDemoMode() || !isDemoAccount(account)) {
+    return { error: "Demo sign-in is not available" };
+  }
+
+  const { email, redirectTo } = DEMO_ACCOUNTS[account];
+  try {
+    await auth.api.signInEmail({
+      body: { email, password: DEMO_PASSWORD },
+      headers: await headers(),
+    });
+  } catch (error) {
+    if (error instanceof APIError) {
+      return { error: "The demo account is not set up yet. Please try again later." };
+    }
+    throw error;
+  }
+
+  redirect(redirectTo);
 }
 
 export async function signOut() {
