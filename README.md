@@ -36,6 +36,7 @@ By [Alexander Jonasson](https://github.com/alexanderjonasson).
 **Built in**
 
 - A time can never be booked twice, not even if two customers confirm at the same moment
+- Two times can never overlap, enforced by the database
 - Customers can only cancel their own bookings, and only admins can reach the admin pages
 - One-click demo accounts on the live demo, switched off everywhere else
 - Light and dark mode that follows the system setting
@@ -60,6 +61,7 @@ By [Alexander Jonasson](https://github.com/alexanderjonasson).
 - **Roles are checked on the server.** All checks of who is signed in live in a small data access layer (`src/lib/dal.ts`), marked `server-only`. Every page and every Server Action calls it, so hiding a button is never the only protection.
 - **No double bookings.** `Booking.timeSlotId` is `@unique` in the database. Checking "is this time free?" in code is not enough when two requests arrive at the same time, so the database has the final say and the app turns the error into a friendly message.
 - **Only the auth endpoints the app uses are open.** Better Auth comes with many endpoints, such as change password and delete user, and they can be called over HTTP even when the app has no page for them. On a demo where everyone shares the same accounts, a visitor could change the demo password and lock everyone else out. An allow list (`src/lib/auth-paths.ts`) lets through only sign-up, sign-in, sign-out and the session, and answers 404 to everything else, including endpoints a future version might add. An end-to-end test checks it as a signed-in user. That is also what makes the one-click demo accounts safe: they only work when `DEMO_MODE=true`, and nobody can change them.
+- **No overlapping times.** The admin page checks for overlaps before saving, but for the same reason as above the database has the final say: an exclusion constraint on the time range (`tsrange`, start included, end excluded) refuses any time that overlaps another, while back-to-back times are fine. Prisma can't express this, so it lives in a hand-written migration, and an end-to-end test writes straight to the database to prove it holds without the app.
 - **Services decide the length.** Every time belongs to a service, and its end time is calculated from the service's length. Removed services are hidden instead of deleted, so old bookings still work.
 - **One time zone for everything.** Times are entered and shown in Europe/Stockholm, wherever the server runs. Cloud servers usually run in UTC, so leaving it to the server would move every time by one or two hours. The unit tests check winter time, summer time and the days the clocks change, and give the same result in any time zone.
 - **Data migrations.** When times were linked to services, existing times got a general "Appointment" service in the same migration, so no data was lost.
@@ -67,7 +69,7 @@ By [Alexander Jonasson](https://github.com/alexanderjonasson).
 
 ## Testing and accessibility
 
-The project has **33 unit tests** and **29 end-to-end tests**, and all of them run in CI on every push.
+The project has **36 unit tests** and **30 end-to-end tests**, and all of them run in CI on every push.
 
 - **Unit tests** (Vitest) cover the validation rules, for example that a time can't be in the past and that the end time is calculated correctly.
 - **End-to-end tests** (Playwright) use a real browser against a production build in demo mode, the way the live demo runs, and a separate test database. They cover booking and cancelling, two customers booking the same time, roles, the admin pages, and that account-changing auth endpoints are closed.
