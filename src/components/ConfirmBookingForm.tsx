@@ -48,7 +48,7 @@ export function ConfirmBookingForm({ timeSlotId }: { timeSlotId: number }) {
         <button type="submit" disabled={pending} className={buttonPrimary}>
           {pending ? "Booking..." : "Confirm booking"}
         </button>
-        <Link href="/" className={buttonSecondary}>
+        <Link href="/book" className={buttonSecondary}>
           Back
         </Link>
       </div>

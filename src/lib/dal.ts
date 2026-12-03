@@ -26,7 +26,7 @@ export async function requireAdmin() {
   const session = await requireUser();
 
   if (session.user.role !== "admin") {
-    redirect("/");
+    redirect("/book");
   }
 
   return session;

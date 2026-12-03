@@ -68,7 +68,7 @@ test("the calendar is reached from the admin tabs", async ({ page }) => {
 test("a customer cannot open the calendar", async ({ page }) => {
   await signUp(page, "Kim Customer", "kim@example.test");
   await page.goto(`/admin/calendar?week=${WEEK}`);
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/book$/);
 });
 
 for (const colorScheme of ["light", "dark"] as const) {

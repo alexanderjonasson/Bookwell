@@ -42,7 +42,7 @@ async function BookingContent({
         </h1>
         <p className={`mt-2 ${mutedText}`}>
           Someone may have booked it, or it has been removed.{" "}
-          <Link href="/" className={link}>
+          <Link href="/book" className={link}>
             See the available times
           </Link>
         </p>

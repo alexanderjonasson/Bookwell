@@ -35,10 +35,10 @@ test("visitors sign in to the demo admin and customer with one click", async ({
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("navigation", { name: "Main" })).toContainText("Demo Admin");
 
-  // Demo customer goes to the start page
+  // Demo customer goes to the booking page
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.getByRole("region", { name: "Demo accounts" }).getByRole("button", { name: "Demo customer" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/book$/);
   await expect(page.getByRole("navigation", { name: "Main" })).toContainText("Demo Customer");
 });
 

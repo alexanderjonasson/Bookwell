@@ -30,7 +30,7 @@ test("a customer can book a time with a message and cancel it", async ({
   await page.getByLabel("Message").fill("I want to talk about my website");
   await page.getByRole("button", { name: "Confirm booking" }).click();
 
-  await expect(page).toHaveURL("/?booked=1");
+  await expect(page).toHaveURL("/book?booked=1");
   await expect(page.getByRole("main").getByRole("status")).toHaveText(
     "Your booking is confirmed. See you then!",
   );
@@ -54,7 +54,7 @@ test("the back button on the booking page does not book", async ({ page }) => {
     .click();
   await page.getByRole("link", { name: "Back" }).click();
 
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/book");
   await expect(
     page.getByRole("region", { name: "Your bookings" }),
   ).toContainText("You have no upcoming bookings");
@@ -83,7 +83,7 @@ test("a customer is told when someone else booked the time first", async ({
 
   // Bo confirms first
   await otherPage.getByRole("button", { name: "Confirm booking" }).click();
-  await expect(otherPage).toHaveURL("/?booked=1");
+  await expect(otherPage).toHaveURL("/book?booked=1");
   await otherContext.close();
 
   // Kim's page is still open, but the database stops a second booking
@@ -148,7 +148,7 @@ test("a signed out visitor is asked to sign in before booking", async ({
 }) => {
   await createTimeSlot(daysFromNow(1, 9), daysFromNow(1, 10));
 
-  await page.goto("/");
+  await page.goto("/book");
   await page.getByRole("link", { name: "Sign in to book" }).click();
 
   await expect(page).toHaveURL("/sign-in");
@@ -190,7 +190,7 @@ test("an admin can add a time and customers can see it", async ({
   // A customer can see the new time
   const customerContext = await browser.newContext();
   const customerPage = await customerContext.newPage();
-  await customerPage.goto("/");
+  await customerPage.goto("/book");
   await expect(
     customerPage.getByRole("region", { name: "Available times" }),
   ).toContainText("Consultation");
@@ -205,7 +205,7 @@ test("times for a removed service are not shown to customers", async ({
   await createTimeSlot(daysFromNow(1, 11), daysFromNow(1, 12));
 
   await removeService(serviceId);
-  await page.goto("/");
+  await page.goto("/book");
 
   const available = page.getByRole("region", { name: "Available times" });
   await expect(available.getByRole("listitem")).toHaveCount(1);
@@ -229,7 +229,7 @@ test("a customer cannot open the admin page", async ({ page }) => {
 
   await page.goto("/admin");
 
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/book");
   await expect(page.getByRole("link", { name: "Admin" })).toHaveCount(0);
 });
 
@@ -253,7 +253,7 @@ test("the admin sees who booked and their message", async ({ page, browser }) =>
     .click();
   await customerPage.getByLabel("Message").fill("Please call me first");
   await customerPage.getByRole("button", { name: "Confirm booking" }).click();
-  await expect(customerPage).toHaveURL("/?booked=1");
+  await expect(customerPage).toHaveURL("/book?booked=1");
   await customerContext.close();
 
   await signUp(page, "Anna Admin", "admin@example.test");

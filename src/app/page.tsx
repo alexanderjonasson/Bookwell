@@ -1,284 +1,249 @@
-import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { connection } from "next/server";
-import { getSession } from "@/lib/dal";
-import { prisma } from "@/lib/prisma";
-import { formatDayHeading, formatTimeRange, formatTimeSlot } from "@/lib/format";
-import { formatDuration } from "@/lib/services";
-import { stockholmDay } from "@/lib/calendar";
-import {
-  badge,
-  buttonDanger,
-  buttonPrimary,
-  card,
-  eyebrow,
-  link,
-  mutedText,
-} from "@/lib/ui";
-import { cancelBooking } from "./booking-actions";
+import { DemoButtons } from "@/components/DemoButtons";
+import { ProductPreview } from "@/components/ProductPreview";
+import { isDemoMode } from "@/lib/demo";
+import { buttonPrimary, buttonSecondary, card, eyebrow, link, mutedText } from "@/lib/ui";
 
-function CheckIcon() {
+export const metadata: Metadata = {
+  title: "Bookwell – Online booking for small businesses",
+  description:
+    "Customers book a time in seconds and can cancel whenever they like. You stay in control of services, times and every booking.",
+};
+
+const steps = [
+  {
+    title: "Add your services",
+    text: "Give each service a name, a length and a short description, like a 45-minute consultation.",
+  },
+  {
+    title: "Open up times",
+    text: "Pick a date and a start time. The end follows from the service, and overlapping times are refused.",
+  },
+  {
+    title: "Customers book",
+    text: "They choose a time, leave a message if they like, and get a confirmation straight away.",
+  },
+];
+
+const forCustomers = [
+  "See every free time, grouped by day",
+  "Book in a few clicks, with an optional message",
+  "Cancel from the same page if plans change",
+  "Works with a keyboard, a screen reader and on any phone",
+];
+
+const forBusiness = [
+  "Add and remove services and times",
+  "See who booked and what they wrote",
+  "A week calendar of every time, booked or free",
+  "Admin pages that only admins can reach",
+];
+
+type Highlight = { title: string; text: string; icon: React.ReactNode };
+
+const iconProps = {
+  "aria-hidden": true,
+  viewBox: "0 0 24 24",
+  className: "size-5",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+};
+
+const highlights: Highlight[] = [
+  {
+    title: "No double bookings",
+    text: "The database itself refuses a second booking of a time, even if two customers confirm at the same moment.",
+    icon: (
+      <svg {...iconProps}>
+        <rect x="4" y="5" width="16" height="15" rx="2" />
+        <path d="M8 3v4M16 3v4M9 13.5l2 2 4-4" />
+      </svg>
+    ),
+  },
+  {
+    title: "No overlapping times",
+    text: "An exclusion constraint in Postgres keeps times from overlapping, so the calendar always adds up.",
+    icon: (
+      <svg {...iconProps}>
+        <path d="M4 8h10M4 16h10M18 6v4M18 14v4" />
+      </svg>
+    ),
+  },
+  {
+    title: "Roles checked on the server",
+    text: "Every page and action checks who is signed in on the server, so hiding a button is never the only protection.",
+    icon: (
+      <svg {...iconProps}>
+        <path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+    ),
+  },
+  {
+    title: "Accessible",
+    text: "Checked against WCAG 2.1 AA with axe in light and dark mode, with labels, focus rings and a skip link.",
+    icon: (
+      <svg {...iconProps}>
+        <circle cx="12" cy="4.5" r="1.5" />
+        <path d="M5 8.5 12 10l7-1.5M12 10v4l-3 6M12 14l3 6" />
+      </svg>
+    ),
+  },
+  {
+    title: "The right time, every time",
+    text: "Times are kept in Swedish time wherever the server runs, and tested across the daylight saving changes.",
+    icon: (
+      <svg {...iconProps}>
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 7.5V12l3 2" />
+      </svg>
+    ),
+  },
+  {
+    title: "Tested on every change",
+    text: "Unit tests and end-to-end tests in a real browser run on every pull request before anything is merged.",
+    icon: (
+      <svg {...iconProps}>
+        <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3" />
+        <path d="M7.5 15h9" />
+      </svg>
+    ),
+  },
+];
+
+function CallToAction() {
+  // On the live demo visitors sign in with one click; elsewhere they sign up
+  return isDemoMode() ?
+      <DemoButtons />
+    : <div className="flex flex-wrap gap-3">
+        <Link href="/book" className={`${buttonPrimary} px-5 py-3 text-base`}>
+          Book a time
+        </Link>
+        <Link href="/sign-up" className={`${buttonSecondary} px-5 py-3 text-base`}>
+          Create account
+        </Link>
+      </div>;
+}
+
+function CheckList({ items }: { items: string[] }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 shrink-0 text-brand" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m5 10.5 3.2 3.2L15 7" />
-    </svg>
+    <ul className="mt-4 space-y-3">
+      {items.map((item) => (
+        <li key={item} className="flex gap-3">
+          <svg aria-hidden="true" viewBox="0 0 20 20" className="mt-0.5 size-5 shrink-0 text-brand" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m5 10.5 3.2 3.2L15 7" />
+          </svg>
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-function Hero() {
+export default function LandingPage() {
   return (
-    <section className="border-b border-line bg-surface">
-      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:py-20">
-        <div>
-          <p className={eyebrow}>Online booking</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-            Book a time that suits you
-          </h1>
-          <p className={`mt-4 max-w-xl text-lg text-pretty ${mutedText}`}>
-            Pick a service and a time below. You get a confirmation straight
-            away, and you can cancel whenever you like.
-          </p>
-          <a href="#times" className={`${buttonPrimary} mt-8 px-5 py-3 text-base`}>
-            See available times
-          </a>
+    <main>
+      <section className="border-b border-line bg-surface">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:py-24">
+          <div>
+            <p className={eyebrow}>Bookwell</p>
+            <h1 className="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+              Online booking for small businesses
+            </h1>
+            <p className={`mt-5 max-w-xl text-lg text-pretty ${mutedText}`}>
+              Customers book a time in seconds and can cancel whenever they
+              like. You stay in control of services, times and every booking.
+            </p>
+            <div className="mt-8">
+              <CallToAction />
+            </div>
+            <p className={`mt-6 text-sm ${mutedText}`}>
+              Just looking?{" "}
+              <Link href="/book" className={link}>
+                See the available times
+              </Link>
+            </p>
+          </div>
+          <ProductPreview />
         </div>
-        <ul className="grid gap-3 rounded-2xl border border-line bg-bg p-6 text-sm">
-          {[
-            ["Confirmed instantly", "Your time is yours the moment you book it."],
-            ["Cancel at any time", "Plans change. Cancel in one click from this page."],
-            ["Leave a message", "Tell us what you want to talk about before we meet."],
-          ].map(([title, text]) => (
-            <li key={title} className="flex gap-3">
-              <CheckIcon />
-              <div>
-                <p className="font-semibold">{title}</p>
-                <p className={mutedText}>{text}</p>
-              </div>
+      </section>
+
+      <section aria-labelledby="how-it-works" className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+        <p className={eyebrow}>How it works</p>
+        <h2 id="how-it-works" className="mt-2 text-3xl font-semibold tracking-tight">
+          From open times to booked in three steps
+        </h2>
+        <ol className="mt-10 grid gap-6 md:grid-cols-3">
+          {steps.map((step, i) => (
+            <li key={step.title} className={card}>
+              <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-xl bg-brand-soft font-semibold text-brand-ink">
+                {i + 1}
+              </span>
+              <h3 className="mt-4 font-semibold">{step.title}</h3>
+              <p className={`mt-2 text-sm ${mutedText}`}>{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-label="What you get" className="border-y border-line bg-surface">
+        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 lg:py-20">
+          <div>
+            <p className={eyebrow}>For your customers</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight">Booking without the back-and-forth</h2>
+            <CheckList items={forCustomers} />
+          </div>
+          <div>
+            <p className={eyebrow}>For you</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight">Your week, at a glance</h2>
+            <CheckList items={forBusiness} />
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="built-to-hold-up" className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+        <p className={eyebrow}>Under the hood</p>
+        <h2 id="built-to-hold-up" className="mt-2 text-3xl font-semibold tracking-tight">
+          Built to hold up
+        </h2>
+        <p className={`mt-3 max-w-2xl ${mutedText}`}>
+          The parts that matter when real people rely on it: data that stays
+          correct, access that is checked properly, and a site everyone can use.
+        </p>
+        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {highlights.map((item) => (
+            <li key={item.title} className={card}>
+              <span className="flex size-10 items-center justify-center rounded-xl bg-brand-soft text-brand-ink">
+                {item.icon}
+              </span>
+              <h3 className="mt-4 font-semibold">{item.title}</h3>
+              <p className={`mt-2 text-sm ${mutedText}`}>{item.text}</p>
             </li>
           ))}
         </ul>
-      </div>
-    </section>
-  );
-}
-
-async function MyBookings() {
-  // The list depends on the current time, so it is rendered on every request
-  await connection();
-  const session = await getSession();
-  if (!session) return null;
-
-  const bookings = await prisma.booking.findMany({
-    where: {
-      userId: session.user.id,
-      timeSlot: { startsAt: { gte: new Date() } },
-    },
-    include: { timeSlot: { include: { service: true } } },
-    orderBy: { timeSlot: { startsAt: "asc" } },
-  });
-
-  return (
-    <section aria-labelledby="my-bookings" className={card}>
-      <div className="mb-4 flex items-baseline justify-between gap-4">
-        <h2 id="my-bookings" className="text-lg font-semibold">
-          Your bookings
-        </h2>
-        {bookings.length > 0 && (
-          <span className={badge}>
-            {bookings.length} upcoming
-          </span>
-        )}
-      </div>
-      {bookings.length === 0 ?
-        <p className={mutedText}>You have no upcoming bookings.</p>
-      : <ul className="divide-y divide-line">
-          {bookings.map((booking) => {
-            const { service } = booking.timeSlot;
-            const time = formatTimeSlot(booking.timeSlot.startsAt, booking.timeSlot.endsAt);
-            return (
-              <li key={booking.id} className="flex items-center justify-between gap-4 py-3.5">
-                <div className="flex min-w-0 gap-4">
-                  <span aria-hidden="true" className="mt-1 size-2.5 shrink-0 rounded-full bg-brand" />
-                  <div className="min-w-0">
-                    <p className="font-medium">{service.name}</p>
-                    <p className={`text-sm ${mutedText}`}>{time}</p>
-                    {booking.note && (
-                      <p className={`mt-1 text-sm ${mutedText}`}>Your message: {booking.note}</p>
-                    )}
-                  </div>
-                </div>
-                <form action={cancelBooking}>
-                  <input type="hidden" name="id" value={booking.id} />
-                  <button
-                    type="submit"
-                    aria-label={`Cancel ${service.name} ${time}`}
-                    className={buttonDanger}>
-                    Cancel
-                  </button>
-                </form>
-              </li>
-            );
-          })}
-        </ul>
-      }
-    </section>
-  );
-}
-
-async function BookingSections() {
-  await connection();
-  const session = await getSession();
-
-  // Upcoming times that nobody has booked yet, for services that are offered
-  const [services, timeSlots] = await Promise.all([
-    prisma.service.findMany({ where: { isActive: true }, orderBy: { name: "asc" } }),
-    prisma.timeSlot.findMany({
-      where: {
-        startsAt: { gte: new Date() },
-        booking: { is: null },
-        service: { isActive: true },
-      },
-      include: { service: true },
-      orderBy: { startsAt: "asc" },
-    }),
-  ]);
-
-  // The times grouped by the day they are on, in Stockholm
-  const days = new Map<string, typeof timeSlots>();
-  for (const slot of timeSlots) {
-    const day = stockholmDay(slot.startsAt);
-    days.set(day, [...(days.get(day) ?? []), slot]);
-  }
-
-  return (
-    <>
-      {services.length > 0 && (
-        <section aria-labelledby="our-services">
-          <h2 id="our-services" className="text-xl font-semibold tracking-tight">
-            Our services
-          </h2>
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((service) => {
-              const count = timeSlots.filter((slot) => slot.serviceId === service.id).length;
-              return (
-                <li key={service.id} className={`${card} flex flex-col`}>
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="font-semibold">{service.name}</h3>
-                    <span className={badge}>{formatDuration(service.durationMinutes)}</span>
-                  </div>
-                  {service.description && (
-                    <p className={`mt-2 text-sm ${mutedText}`}>{service.description}</p>
-                  )}
-                  <p className="mt-auto pt-4 text-sm font-medium text-brand-ink">
-                    {count === 0 ?
-                      "No free times right now"
-                    : `${count} free ${count === 1 ? "time" : "times"}`}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-
-      <section aria-labelledby="available-times" id="times" className="scroll-mt-24">
-        <h2 id="available-times" className="text-xl font-semibold tracking-tight">
-          Available times
-        </h2>
-        <p className={`mt-1 text-sm ${mutedText}`}>
-          All times are in Swedish time.
-          {!session && (
-            <>
-              {" "}
-              <Link href="/sign-in" className={link}>
-                Sign in
-              </Link>{" "}
-              to book one.
-            </>
-          )}
-        </p>
-
-        {timeSlots.length === 0 ?
-          <p className={`${card} mt-4 ${mutedText}`}>There are no available times right now.</p>
-        : <div className="mt-6 divide-y divide-line rounded-2xl border border-line bg-surface px-5 shadow-sm">
-            {[...days.values()].map((slots) => {
-              const heading = formatDayHeading(slots[0].startsAt);
-              return (
-                // On wide screens the day sits on the left with its times beside it
-                <div key={heading} className="py-5 md:grid md:grid-cols-[11rem_1fr] md:gap-6">
-                  <h3 className="text-sm font-semibold md:pt-3">{heading}</h3>
-                  <ul className="mt-3 grid gap-3 sm:grid-cols-2 md:mt-0 lg:grid-cols-3">
-                    {slots.map((slot) => {
-                      const time = formatTimeSlot(slot.startsAt, slot.endsAt);
-                      return (
-                        <li
-                          key={slot.id}
-                          className="flex items-center justify-between gap-3 rounded-xl border border-line bg-bg p-3.5 transition-colors hover:border-brand/50">
-                          <div className="min-w-0">
-                            <p className="font-semibold tabular-nums">
-                              {formatTimeRange(slot.startsAt, slot.endsAt)}
-                            </p>
-                            <p className={`truncate text-sm ${mutedText}`}>
-                              {slot.service.name} · {formatDuration(slot.service.durationMinutes)}
-                            </p>
-                          </div>
-                          {session ?
-                            <Link
-                              href={`/book/${slot.id}`}
-                              aria-label={`Book ${slot.service.name} ${time}`}
-                              className={`${buttonPrimary} shrink-0 px-3.5 py-2`}>
-                              Book
-                            </Link>
-                          : <Link href="/sign-in" className={`shrink-0 text-sm ${link}`}>
-                              Sign in to book
-                            </Link>
-                          }
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              );
-            })}
-          </div>
-        }
       </section>
-    </>
-  );
-}
 
-// Shown after a booking, when the booking page sends the customer back here
-async function BookedMessage({
-  searchParams,
-}: {
-  searchParams: PageProps<"/">["searchParams"];
-}) {
-  const { booked } = await searchParams;
-  if (booked !== "1") return null;
-
-  return (
-    <p
-      role="status"
-      className="flex items-center gap-3 rounded-2xl border border-success/30 bg-success-soft px-5 py-4 font-medium text-success">
-      <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="m5 10.5 3.2 3.2L15 7" />
-      </svg>
-      Your booking is confirmed. See you then!
-    </p>
-  );
-}
-
-export default function Home({ searchParams }: PageProps<"/">) {
-  return (
-    <main>
-      <Hero />
-      <div className="mx-auto w-full max-w-6xl space-y-12 px-4 py-12 sm:px-6">
-        <Suspense fallback={<p className={mutedText}>Loading times...</p>}>
-          <BookedMessage searchParams={searchParams} />
-          <MyBookings />
-          <BookingSections />
-        </Suspense>
-      </div>
+      <section aria-labelledby="try-it" className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6">
+        <div className="rounded-3xl bg-brand px-6 py-12 text-on-brand sm:px-12">
+          <h2 id="try-it" className="text-3xl font-semibold tracking-tight">See it for yourself</h2>
+          <p className="mt-3 max-w-xl opacity-90">
+            Book a time as a customer, or open the admin side and add services,
+            times and see the week calendar.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/book" className="inline-flex items-center rounded-xl bg-on-brand px-5 py-3 font-semibold text-brand transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand focus-visible:ring-offset-2 focus-visible:ring-offset-brand">
+              See available times
+            </Link>
+            <Link href="/sign-in" className="inline-flex items-center rounded-xl border border-on-brand/40 px-5 py-3 font-semibold transition-colors hover:bg-on-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand focus-visible:ring-offset-2 focus-visible:ring-offset-brand">
+              Sign in
+            </Link>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
