@@ -1,26 +1,99 @@
 @import "tailwindcss";
 
+/* Dark mode follows a .dark class on <html> instead of the system setting
+   alone, so visitors can choose. The class is set before the page is drawn
+   (see ThemeScript), from the saved choice or the system setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens: every colour in the app comes from here, so light and dark
+   mode are one set of names with two sets of values. All text colours keep
+   at least WCAG AA contrast (4.5:1) against the surfaces they are used on. */
 :root {
-  --background: #f9fafb;
-  --foreground: #111827;
+  color-scheme: light;
+
+  --bg: #f7f5f1; /* warm off-white page background */
+  --surface: #ffffff; /* cards */
+  --surface-2: #f1eee8; /* insets, hovers, table heads */
+  --line: #e3ded4; /* borders and dividers */
+  --line-strong: #cfc8bb;
+  --ink: #1b2422; /* main text */
+  --muted: #59645f; /* secondary text */
+
+  --brand: #0f766e; /* deep teal: buttons, links, highlights */
+  --brand-hover: #115e59;
+  --on-brand: #ffffff; /* text on brand */
+  --brand-soft: #e3f1ee; /* tinted backgrounds */
+  --brand-ink: #0b5a54; /* brand-coloured text on light surfaces */
+
+  --danger: #b42318;
+  --danger-soft: #fdeceb;
+  --success: #146c38;
+  --success-soft: #e6f4ea;
+  --notice: #8a5a00;
+  --notice-soft: #fdf3dc;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --bg: #0b1211;
+  --surface: #121b19;
+  --surface-2: #182320;
+  --line: #263431;
+  --line-strong: #344541;
+  --ink: #e7eeec;
+  --muted: #9db0ab;
+
+  --brand: #2dd4bf;
+  --brand-hover: #5eead4;
+  --on-brand: #04201d;
+  --brand-soft: #0f2a26;
+  --brand-ink: #5eead4;
+
+  --danger: #fb8a80;
+  --danger-soft: #2c1513;
+  --success: #6ee7a0;
+  --success-soft: #0f2618;
+  --notice: #f5c96a;
+  --notice-soft: #2a2110;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-on-brand: var(--on-brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-ink: var(--brand-ink);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-notice: var(--notice);
+  --color-notice-soft: var(--notice-soft);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #030712;
-    --foreground: #f3f4f6;
-  }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), sans-serif;
+/* Calm, quick transitions when the theme changes, but none for people who
+   ask their system for less motion */
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
 }

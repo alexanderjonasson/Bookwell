@@ -1,47 +1,52 @@
 import Link from "next/link";
 import { getSession } from "@/lib/dal";
 import { signOut } from "@/app/auth-actions";
-import { buttonPrimary, buttonSecondary, mutedText } from "@/lib/ui";
+import { LogoMark } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
+import { buttonGhost, buttonPrimary, focusRing, mutedText } from "@/lib/ui";
 
 export async function Header() {
   const session = await getSession();
 
   return (
-    <header className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950">
-      <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-4 py-4">
-        <Link
-          href="/"
-          className="rounded text-xl font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
-          Bookwell
+    <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/75">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Link href="/" className={`flex items-center gap-2.5 rounded-lg ${focusRing}`}>
+          <LogoMark />
+          {/* On narrow phones only the mark shows; the name is still read out */}
+          <span className="text-lg font-semibold tracking-tight max-sm:sr-only">Bookwell</span>
         </Link>
 
-        <nav aria-label="Main" className="flex items-center gap-3">
-          {session ?
-            <>
-              <span className={`hidden text-sm sm:inline ${mutedText}`}>
-                {session.user.name}
-              </span>
-              {session.user.role === "admin" && (
-                <Link href="/admin" className={buttonSecondary}>
-                  Admin
+        <div className="flex items-center gap-1 sm:gap-2">
+          <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
+            {session ?
+              <>
+                <span className={`mr-1 hidden text-sm md:inline ${mutedText}`}>
+                  {session.user.name}
+                </span>
+                {session.user.role === "admin" && (
+                  <Link href="/admin" className={buttonGhost}>
+                    Admin
+                  </Link>
+                )}
+                <form action={signOut}>
+                  <button type="submit" className={buttonGhost}>
+                    Sign out
+                  </button>
+                </form>
+              </>
+            : <>
+                <Link href="/sign-in" className={buttonGhost}>
+                  Sign in
                 </Link>
-              )}
-              <form action={signOut}>
-                <button type="submit" className={buttonSecondary}>
-                  Sign out
-                </button>
-              </form>
-            </>
-          : <>
-              <Link href="/sign-in" className={buttonSecondary}>
-                Sign in
-              </Link>
-              <Link href="/sign-up" className={buttonPrimary}>
-                Create account
-              </Link>
-            </>
-          }
-        </nav>
+                <Link href="/sign-up" className={buttonPrimary}>
+                  Create account
+                </Link>
+              </>
+            }
+          </nav>
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );

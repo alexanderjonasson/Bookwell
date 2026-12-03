@@ -24,7 +24,7 @@ export function DemoSignIn() {
   return (
     <section
       aria-labelledby="demo-heading"
-      className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/40">
+      className="mt-6 rounded-xl border border-brand/30 bg-brand-soft p-4">
       <h2 id="demo-heading" className="text-sm font-semibold">
         Demo accounts
       </h2>

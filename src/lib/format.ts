@@ -18,3 +18,20 @@ const timeFormat = new Intl.DateTimeFormat("en-GB", {
 export function formatTimeSlot(startsAt: Date, endsAt: Date) {
   return `${dateFormat.format(startsAt)}, ${timeFormat.format(startsAt)}–${timeFormat.format(endsAt)}`;
 }
+
+const dayHeadingFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: TIME_ZONE,
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
+
+// For example "Friday 4 December", the heading above a day's times
+export function formatDayHeading(moment: Date) {
+  return dayHeadingFormat.format(moment);
+}
+
+// For example "09:00–10:00", when the day is already shown above
+export function formatTimeRange(startsAt: Date, endsAt: Date) {
+  return `${timeFormat.format(startsAt)}–${timeFormat.format(endsAt)}`;
+}

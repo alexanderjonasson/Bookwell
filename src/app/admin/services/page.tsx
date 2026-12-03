@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { formatDuration } from "@/lib/services";
 import { AdminNav } from "@/components/AdminNav";
 import { ServiceForm } from "@/components/ServiceForm";
-import { buttonDanger, card, mutedText } from "@/lib/ui";
+import { badge, buttonDanger, card, mutedText } from "@/lib/ui";
 import { removeService } from "./actions";
 
 async function ServicesContent() {
@@ -18,7 +18,7 @@ async function ServicesContent() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="grid gap-6 lg:grid-cols-[24rem_1fr] lg:items-start">
       <section aria-labelledby="add-service" className={card}>
         <h2 id="add-service" className="text-lg font-semibold">
           Add a service
@@ -38,7 +38,7 @@ async function ServicesContent() {
           <p className={mutedText}>
             No services yet. Add one before you add times.
           </p>
-        : <ul className="divide-y divide-gray-200 dark:divide-gray-800">
+        : <ul className="divide-y divide-line">
             {services.map((service) => (
               <li
                 key={service.id}
@@ -47,7 +47,7 @@ async function ServicesContent() {
                   <p className="font-medium">
                     {service.name}{" "}
                     <span
-                      className={`ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium dark:bg-gray-800 ${mutedText}`}>
+                      className={`ml-1 ${badge}`}>
                       {formatDuration(service.durationMinutes)}
                     </span>
                   </p>
@@ -77,8 +77,8 @@ async function ServicesContent() {
 
 export default function AdminServicesPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-12">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Admin</h1>
+    <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+      <h1 className="text-3xl font-semibold tracking-tight">Admin</h1>
       <AdminNav current="/admin/services" />
       <Suspense fallback={<p className={mutedText}>Loading...</p>}>
         <ServicesContent />
