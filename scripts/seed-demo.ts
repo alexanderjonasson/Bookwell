@@ -9,11 +9,11 @@ import { prisma } from "../src/lib/prisma";
 import { stockholmTimeToDate } from "../src/lib/time-zone";
 import { calculateEnd } from "../src/lib/time-slots";
 
-export const demoPassword = "demo-password";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "../src/lib/demo";
 
 const users = [
-  { name: "Demo Admin", email: "admin@example.com", role: "admin" },
-  { name: "Demo Customer", email: "customer@example.com", role: "customer" },
+  { name: "Demo Admin", email: DEMO_ACCOUNTS.admin.email, role: "admin" },
+  { name: "Demo Customer", email: DEMO_ACCOUNTS.customer.email, role: "customer" },
   { name: "Sara Lind", email: "sara@example.com", role: "customer" },
   { name: "Jonas Berg", email: "jonas@example.com", role: "customer" },
 ];
@@ -82,7 +82,7 @@ async function main() {
 
   // Users are created the same way Better Auth does it: a user row and a
   // "credential" account row with the hashed password
-  const password = await hashPassword(demoPassword);
+  const password = await hashPassword(DEMO_PASSWORD);
   const userIds = new Map<string, string>();
 
   for (const user of users) {

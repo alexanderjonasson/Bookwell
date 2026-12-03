@@ -27,6 +27,8 @@ export default defineConfig({
       ...process.env,
       DATABASE_URL: testDatabaseUrl,
       BETTER_AUTH_URL: baseURL,
+      // Test the app the way the live demo runs, with the demo sign-in on
+      DEMO_MODE: "true",
     } as Record<string, string>,
   },
 });
