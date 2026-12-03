@@ -32,10 +32,11 @@ export async function resetDatabase() {
 export async function createService(
   name = "Consultation",
   durationMinutes = 60,
+  description: string | null = null,
 ): Promise<number> {
   const result = await query(
-    `INSERT INTO "Service" ("name", "durationMinutes") VALUES ($1, $2) RETURNING "id"`,
-    [name, durationMinutes],
+    `INSERT INTO "Service" ("name", "durationMinutes", "description") VALUES ($1, $2, $3) RETURNING "id"`,
+    [name, durationMinutes, description],
   );
   return result.rows[0].id;
 }
@@ -62,11 +63,11 @@ export async function makeAdmin(email: string) {
 }
 
 // Books the time that starts at `startsAt` for the user with this email
-export async function bookTimeSlot(startsAt: Date, email: string) {
+export async function bookTimeSlot(startsAt: Date, email: string, note: string | null = null) {
   await query(
-    `INSERT INTO "Booking" ("timeSlotId", "userId")
-     SELECT t."id", u."id" FROM "TimeSlot" t, "user" u
+    `INSERT INTO "Booking" ("timeSlotId", "userId", "note")
+     SELECT t."id", u."id", $3 FROM "TimeSlot" t, "user" u
      WHERE t."startsAt" = $1 AND u.email = $2`,
-    [utc(startsAt), email],
+    [utc(startsAt), email, note],
   );
 }
