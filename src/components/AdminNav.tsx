@@ -2,12 +2,15 @@ import Link from "next/link";
 
 const links = [
   { href: "/admin", label: "Times" },
+  { href: "/admin/calendar", label: "Calendar" },
   { href: "/admin/services", label: "Services" },
-];
+] as const;
+
+type AdminPage = (typeof links)[number]["href"];
 
 // Tabs between the admin pages. aria-current tells screen readers
 // which page is open.
-export function AdminNav({ current }: { current: "/admin" | "/admin/services" }) {
+export function AdminNav({ current }: { current: AdminPage }) {
   return (
     <nav aria-label="Admin" className="mt-4 mb-8 flex gap-2">
       {links.map((link) => {

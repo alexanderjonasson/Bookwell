@@ -13,6 +13,14 @@ async function query(sql: string, params: unknown[] = []) {
   }
 }
 
+// The columns are TIMESTAMP without a time zone, and Prisma stores UTC in
+// them. pg would send a Date in the computer's local time instead, which
+// puts every time an hour or two off on a computer in Sweden (but not in CI,
+// which runs in UTC). So dates are sent as UTC text.
+function utc(date: Date) {
+  return date.toISOString().replace("Z", "");
+}
+
 // Empties every table, so each test starts from scratch
 export async function resetDatabase() {
   await query(
@@ -41,7 +49,7 @@ export async function createTimeSlot(
   const id = serviceId ?? (await createService());
   await query(
     `INSERT INTO "TimeSlot" ("startsAt", "endsAt", "serviceId") VALUES ($1, $2, $3)`,
-    [startsAt, endsAt, id],
+    [utc(startsAt), utc(endsAt), id],
   );
 }
 
@@ -51,4 +59,14 @@ export async function removeService(id: number) {
 
 export async function makeAdmin(email: string) {
   await query(`UPDATE "user" SET role = 'admin' WHERE email = $1`, [email]);
+}
+
+// Books the time that starts at `startsAt` for the user with this email
+export async function bookTimeSlot(startsAt: Date, email: string) {
+  await query(
+    `INSERT INTO "Booking" ("timeSlotId", "userId")
+     SELECT t."id", u."id" FROM "TimeSlot" t, "user" u
+     WHERE t."startsAt" = $1 AND u.email = $2`,
+    [utc(startsAt), email],
+  );
 }
