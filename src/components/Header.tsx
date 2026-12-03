@@ -19,6 +19,10 @@ export async function Header() {
 
         <div className="flex items-center gap-1 sm:gap-2">
           <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
+            {/* Hidden on phones, where the space is needed and the landing page links there */}
+            <Link href="/book" className={`${buttonGhost} max-sm:hidden`}>
+              Book a time
+            </Link>
             {session ?
               <>
                 <span className={`mr-1 hidden text-sm md:inline ${mutedText}`}>

@@ -1,23 +1,37 @@
-# Bookwell – Booking App
+# Bookwell
+
+**Online booking for small businesses.**
 
 [![CI](https://github.com/alexanderjonasson/Bookwell/actions/workflows/ci.yml/badge.svg)](https://github.com/alexanderjonasson/Bookwell/actions/workflows/ci.yml)
 
-A full-stack booking app for small businesses. The business adds services and available times, and customers sign in to book a time, leave a message and cancel if plans change.
+Customers book a time in seconds, leave a message and cancel if plans change. The business adds services and times, sees who booked what, and gets a week calendar of it all.
 
-I built it to practise the parts that real products need beyond the basics: user accounts with roles, validation on the server, accessibility, and automated tests that run on every push.
+I built it to practise the parts real products need beyond the basics: accounts with roles, rules the database enforces, accessibility, and tests that run on every pull request.
 
 By [Alexander Jonasson](https://github.com/alexanderjonasson).
 
-**Live demo:** [bookwell-zeta.vercel.app](https://bookwell-zeta.vercel.app) – press **Demo admin** or **Demo customer** on the sign-in page to try it without signing up. The demo data resets every night.
+**Live demo:** [bookwell-zeta.vercel.app](https://bookwell-zeta.vercel.app). Press **Try as customer** or **Try as admin** on the start page, no sign-up needed. The demo resets every night.
 
-![Start page for a signed in customer](docs/home.png)
+<p align="center">
+  <img src="docs/booking-flow.gif" alt="A customer goes from the start page to the available times, books a consultation with a message and gets a confirmation" width="80%" />
+</p>
+
+![The landing page: Online booking for small businesses, with buttons to try it as a customer or an admin, next to a picture of the week calendar](docs/landing.png)
 
 <p>
-  <img src="docs/booking.png" alt="Booking page in dark mode" width="49%" />
-  <img src="docs/admin.png" alt="Admin page with upcoming times and bookings" width="49%" />
+  <img src="docs/booking.png" alt="A customer's booking page: their upcoming bookings, the services and the free times grouped by day" width="49%" />
+  <img src="docs/calendar.png" alt="The admin's week calendar with booked times showing who booked them and free times outlined" width="49%" />
+</p>
+<p>
+  <img src="docs/landing-dark.png" alt="The landing page in dark mode" width="66%" />
+  <img src="docs/mobile-dark.png" alt="The available times on a phone in dark mode" width="32%" />
 </p>
 
 ## Features
+
+**For visitors**
+
+- A landing page that explains Bookwell, with one-click demo buttons on the live demo
 
 **For customers**
 
@@ -57,6 +71,25 @@ By [Alexander Jonasson](https://github.com/alexanderjonasson).
 | CI | GitHub Actions |
 | Hosting | Vercel, with a Neon PostgreSQL database in Frankfurt. A GitHub Action resets the demo data every night |
 
+## Architecture
+
+```mermaid
+flowchart LR
+  browser["Browser"] --> pages["Next.js pages<br/>Server Components"]
+  browser -->|forms| actions["Server Actions"]
+  pages --> dal["Data access layer<br/>who is signed in, roles"]
+  actions --> dal
+  actions --> rules["Rules in src/lib<br/>validation, time zones, calendar"]
+  dal --> auth["Better Auth<br/>allow-listed endpoints"]
+  pages --> prisma["Prisma"]
+  actions --> prisma
+  auth --> prisma
+  prisma --> db[("PostgreSQL<br/>unique bookings,<br/>no overlapping times")]
+  cron["GitHub Action<br/>nightly"] -->|reset demo| db
+```
+
+There is no separate API: pages are Server Components that read from the database, and forms call Server Actions. Both go through the data access layer, so every request checks who is signed in on the server. The rules that decide what is valid (times, services, bookings, weeks) are plain functions with unit tests, and the database enforces the two rules that must hold even when requests race: one booking per time, and no overlapping times.
+
 ## How it works
 
 - **Roles are checked on the server.** All checks of who is signed in live in a small data access layer (`src/lib/dal.ts`), marked `server-only`. Every page and every Server Action calls it, so hiding a button is never the only protection.
@@ -71,7 +104,7 @@ By [Alexander Jonasson](https://github.com/alexanderjonasson).
 
 ## Testing and accessibility
 
-The project has **52 unit tests** and **37 end-to-end tests**, and all of them run in CI on every push.
+The project has **52 unit tests** and **41 end-to-end tests**, and all of them run in CI on every push.
 
 - **Unit tests** (Vitest) cover the validation rules, for example that a time can't be in the past and that the end time is calculated correctly.
 - **End-to-end tests** (Playwright) use a real browser against a production build in demo mode, the way the live demo runs, and a separate test database. They cover booking and cancelling, two customers booking the same time, roles, the admin pages, and that account-changing auth endpoints are closed.
@@ -110,6 +143,12 @@ npx playwright install chromium   # once, downloads the test browser
 npm run test:e2e                  # end-to-end and accessibility tests
 ```
 
+The images and the GIF at the top of this README are made the same way, against the test database, so they can be refreshed whenever the app changes:
+
+```bash
+npm run readme-images             # writes the images in docs/
+```
+
 The end-to-end tests create their own database (`booking_test`) next to the app's database, so your own data is never touched.
 
 ## Project structure
@@ -117,11 +156,14 @@ The end-to-end tests create their own database (`booking_test`) next to the app'
 ```
 src/
   app/              Pages, layouts and Server Actions
-    admin/          Admin pages for times and services
+    page.tsx        The landing page
+    book/           The available times and the customer's bookings
     book/[timeSlotId]/  The page where a customer confirms a booking
-  components/       Forms, header and admin navigation
-  lib/              Auth, data access layer, validation rules and shared styles
+    admin/          Admin pages for times, the week calendar and services
+  components/       Header, footer, theme button, forms and admin navigation
+  lib/              Auth, data access layer, rules, design classes
 e2e/                Playwright tests and helpers for the test database
+readme/             The script that makes the README images
 prisma/             Database schema and migrations
 scripts/            make-admin script
 ```

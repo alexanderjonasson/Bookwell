@@ -22,8 +22,8 @@ for (const colorScheme of ["light", "dark"] as const) {
   test.describe(`in ${colorScheme} mode`, () => {
     test.use({ colorScheme });
 
-    test("the start page has no accessibility problems", async ({ page }) => {
-      await page.goto("/");
+    test("the booking page has no accessibility problems", async ({ page }) => {
+      await page.goto("/book");
       await expect(page.getByRole("region", { name: "Available times" })).toBeVisible();
       await checkAccessibility(page);
     });
@@ -45,7 +45,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await checkAccessibility(page);
     });
 
-    test("the booking page has no accessibility problems", async ({ page }) => {
+    test("the confirm booking page has no accessibility problems", async ({ page }) => {
       await signUp(page, "Kim Customer", "kim@example.test");
       await page
         .getByRole("region", { name: "Available times" })

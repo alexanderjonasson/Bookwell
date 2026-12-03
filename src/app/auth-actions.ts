@@ -30,7 +30,7 @@ export async function signUp(
     throw error;
   }
 
-  redirect("/");
+  redirect("/book");
 }
 
 export async function signIn(
@@ -52,7 +52,7 @@ export async function signIn(
     throw error;
   }
 
-  redirect("/");
+  redirect("/book");
 }
 
 export type DemoSignInState = { error: string } | null;

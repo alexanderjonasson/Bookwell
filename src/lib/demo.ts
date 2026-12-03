@@ -7,7 +7,7 @@ export const DEMO_PASSWORD = "demo-password";
 
 export const DEMO_ACCOUNTS = {
   admin: { email: "admin@example.com", label: "Demo admin", redirectTo: "/admin" },
-  customer: { email: "customer@example.com", label: "Demo customer", redirectTo: "/" },
+  customer: { email: "customer@example.com", label: "Demo customer", redirectTo: "/book" },
 } as const;
 
 export type DemoAccount = keyof typeof DEMO_ACCOUNTS;

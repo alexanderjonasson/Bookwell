@@ -62,7 +62,7 @@ test("a customer cannot open the services page", async ({ page }) => {
 
   await page.goto("/admin/services");
 
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/book");
 });
 
 test("the services page has no accessibility problems", async ({ page }) => {

@@ -58,7 +58,7 @@ export async function bookTimeSlot(
   }
 
   // redirect() works by throwing, so it is called outside the try/catch
-  redirect("/?booked=1");
+  redirect("/book?booked=1");
 }
 
 export async function cancelBooking(formData: FormData) {
