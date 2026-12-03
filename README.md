@@ -31,6 +31,7 @@ By [Alexander Jonasson](https://github.com/alexanderjonasson).
 - Add services with a name, length and description
 - Add available times – the end time is set by the length of the service
 - See every upcoming time, who booked it and their message
+- A week calendar with every time placed by day and hour, booked times showing who booked them, and links to the previous and next week. On a phone the days become plain lists
 - Remove services and times
 
 **Built in**
@@ -64,12 +65,13 @@ By [Alexander Jonasson](https://github.com/alexanderjonasson).
 - **No overlapping times.** The admin page checks for overlaps before saving, but for the same reason as above the database has the final say: an exclusion constraint on the time range (`tsrange`, start included, end excluded) refuses any time that overlaps another, while back-to-back times are fine. Prisma can't express this, so it lives in a hand-written migration, and an end-to-end test writes straight to the database to prove it holds without the app.
 - **Services decide the length.** Every time belongs to a service, and its end time is calculated from the service's length. Removed services are hidden instead of deleted, so old bookings still work.
 - **One time zone for everything.** Times are entered and shown in Europe/Stockholm, wherever the server runs. Cloud servers usually run in UTC, so leaving it to the server would move every time by one or two hours. The unit tests check winter time, summer time and the days the clocks change, and give the same result in any time zone.
+- **A calendar that gets weeks right.** Weeks start on Monday and are numbered the Swedish (ISO) way, so 1 January 2027 belongs to week 53. Days are handled as plain dates in Stockholm and only turned into exact moments at the edges, so a week with a daylight saving change is still exactly Monday to Sunday. The rules live in `src/lib/calendar.ts` with their own tests. Each day is a section with a list of its times, so the calendar can be read with a screen reader too.
 - **Data migrations.** When times were linked to services, existing times got a general "Appointment" service in the same migration, so no data was lost.
 - **Validation in one place.** The rules for services, times and bookings are plain functions in `src/lib/` that are easy to unit test. The Server Actions use them and send the typed values back on error, so forms keep what the user wrote.
 
 ## Testing and accessibility
 
-The project has **36 unit tests** and **30 end-to-end tests**, and all of them run in CI on every push.
+The project has **50 unit tests** and **35 end-to-end tests**, and all of them run in CI on every push.
 
 - **Unit tests** (Vitest) cover the validation rules, for example that a time can't be in the past and that the end time is calculated correctly.
 - **End-to-end tests** (Playwright) use a real browser against a production build in demo mode, the way the live demo runs, and a separate test database. They cover booking and cancelling, two customers booking the same time, roles, the admin pages, and that account-changing auth endpoints are closed.
@@ -127,4 +129,3 @@ scripts/            make-admin script
 ## Next steps
 
 - Booking confirmations by email
-- A calendar view for the admin
