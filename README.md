@@ -40,7 +40,7 @@ By [Alexander Jonasson](https://github.com/alexanderjonasson).
 - Two times can never overlap, enforced by the database
 - Customers can only cancel their own bookings, and only admins can reach the admin pages
 - One-click demo accounts on the live demo, switched off everywhere else
-- Light and dark mode that follows the system setting
+- A calm, consistent design built on design tokens, with a light theme, a dark theme and a theme button. It follows the system setting until the visitor picks one, remembers the choice and never flashes the wrong theme on load
 - Works on mobile, with a keyboard and with a screen reader
 
 ## Tech stack
@@ -71,7 +71,7 @@ By [Alexander Jonasson](https://github.com/alexanderjonasson).
 
 ## Testing and accessibility
 
-The project has **50 unit tests** and **35 end-to-end tests**, and all of them run in CI on every push.
+The project has **52 unit tests** and **37 end-to-end tests**, and all of them run in CI on every push.
 
 - **Unit tests** (Vitest) cover the validation rules, for example that a time can't be in the past and that the end time is calculated correctly.
 - **End-to-end tests** (Playwright) use a real browser against a production build in demo mode, the way the live demo runs, and a separate test database. They cover booking and cancelling, two customers booking the same time, roles, the admin pages, and that account-changing auth endpoints are closed.

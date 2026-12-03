@@ -57,7 +57,7 @@ async function BookingContent({
       <p className={`text-sm font-medium ${mutedText}`}>Confirm your booking</p>
       <h1 className="mt-1 text-2xl font-bold tracking-tight">{service.name}</h1>
 
-      <dl className="mt-4 grid gap-3 rounded-xl bg-gray-50 p-4 text-sm sm:grid-cols-2 dark:bg-gray-950">
+      <dl className="mt-4 grid gap-3 rounded-xl bg-surface-2 p-4 text-sm sm:grid-cols-2">
         <div>
           <dt className={mutedText}>When</dt>
           <dd className="font-medium">

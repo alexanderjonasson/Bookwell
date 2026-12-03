@@ -39,7 +39,7 @@ async function AdminContent() {
         upcoming times are booked.
       </p>
 
-      <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-[24rem_1fr] lg:items-start">
         <section aria-labelledby="add-time" className={card}>
           <h2 id="add-time" className="text-lg font-semibold">
             Add an available time
@@ -64,7 +64,7 @@ async function AdminContent() {
 
           {timeSlots.length === 0 ?
             <p className={mutedText}>No upcoming times yet.</p>
-          : <ul className="divide-y divide-gray-200 dark:divide-gray-800">
+          : <ul className="divide-y divide-line">
               {timeSlots.map((slot) => {
                 const time = formatTimeSlot(slot.startsAt, slot.endsAt);
                 return (
@@ -110,8 +110,8 @@ async function AdminContent() {
 
 export default function AdminPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-12">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Admin</h1>
+    <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+      <h1 className="text-3xl font-semibold tracking-tight">Admin</h1>
       <AdminNav current="/admin" />
       <Suspense fallback={<p className={`mt-2 ${mutedText}`}>Loading...</p>}>
         <AdminContent />

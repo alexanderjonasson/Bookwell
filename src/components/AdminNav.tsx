@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { focusRing } from "@/lib/ui";
 
 const links = [
   { href: "/admin", label: "Times" },
@@ -12,7 +13,7 @@ type AdminPage = (typeof links)[number]["href"];
 // which page is open.
 export function AdminNav({ current }: { current: AdminPage }) {
   return (
-    <nav aria-label="Admin" className="mt-4 mb-8 flex gap-2">
+    <nav aria-label="Admin" className="mt-4 mb-8 inline-flex gap-1 rounded-xl bg-surface-2 p-1">
       {links.map((link) => {
         const isCurrent = link.href === current;
         return (
@@ -20,10 +21,10 @@ export function AdminNav({ current }: { current: AdminPage }) {
             key={link.href}
             href={link.href}
             aria-current={isCurrent ? "page" : undefined}
-            className={`rounded-lg px-3 py-1.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+            className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${focusRing} ${
               isCurrent ?
-                "bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900"
-              : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                "bg-surface text-ink shadow-sm ring-1 ring-line"
+              : "text-muted hover:text-ink"
             }`}>
             {link.label}
           </Link>

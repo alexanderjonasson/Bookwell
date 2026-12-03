@@ -165,9 +165,10 @@ test("an admin can add a time and customers can see it", async ({
   await page.getByRole("button", { name: "Sign out" }).click();
   await signIn(page, "admin@example.test");
   await page.getByRole("link", { name: "Admin" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
 
   const day = daysFromNow(3, 0);
-  await page.getByLabel("Service").selectOption({ label: "Consultation (45 min)" });
+  await page.getByLabel(/^Service/).selectOption({ label: "Consultation (45 min)" });
   await page.getByLabel("Date").fill(toDateInputValue(day));
   await page.getByLabel("Start").fill("10:00");
   await page.getByRole("button", { name: "Add time" }).click();

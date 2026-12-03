@@ -1,28 +1,38 @@
-// Shared Tailwind classes, so buttons, inputs and cards look the same everywhere.
-// Every interactive element has a visible focus ring for keyboard users.
+// Shared Tailwind classes, so buttons, inputs and cards look the same
+// everywhere. Colours come from the design tokens in globals.css, so the
+// same classes work in light and dark mode. Every interactive element has a
+// visible focus ring for keyboard users.
 
-const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-950";
+export const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
 
-const buttonBase = `inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`;
+const buttonBase = `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:px-4 ${focusRing}`;
 
-export const buttonPrimary = `${buttonBase} bg-blue-600 text-white hover:bg-blue-700`;
+export const buttonPrimary = `${buttonBase} bg-brand text-on-brand shadow-sm hover:bg-brand-hover`;
 
-export const buttonSecondary = `${buttonBase} border border-gray-300 bg-white text-gray-900 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:hover:bg-gray-800`;
+export const buttonSecondary = `${buttonBase} border border-line-strong bg-surface text-ink hover:bg-surface-2`;
 
-export const buttonDanger = `${buttonBase} px-3 py-1 text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950`;
+export const buttonGhost = `${buttonBase} text-ink hover:bg-surface-2`;
 
-export const link = `font-medium text-blue-700 underline-offset-4 hover:underline dark:text-blue-400 ${focusRing} rounded`;
+export const buttonDanger = `${buttonBase} px-3 py-1.5 text-danger hover:bg-danger-soft`;
 
-export const input = `w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:[color-scheme:dark] ${focusRing}`;
+export const link = `rounded font-medium text-brand-ink underline-offset-4 hover:underline ${focusRing}`;
 
-export const label = "mb-1 block text-sm font-medium";
+export const input = `w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink shadow-sm placeholder:text-muted ${focusRing}`;
 
-export const card =
-  "rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900";
+export const label = "mb-1.5 block text-sm font-medium";
 
-export const mutedText = "text-gray-600 dark:text-gray-400";
+export const card = "rounded-2xl border border-line bg-surface p-6 shadow-sm";
 
-export const errorText = "text-sm text-red-700 dark:text-red-400";
+export const mutedText = "text-muted";
 
-export const successText = "text-sm text-green-700 dark:text-green-400";
+export const errorText = "text-sm font-medium text-danger";
+
+export const successText = "text-sm font-medium text-success";
+
+// A small rounded label, for example a service's length
+export const badge =
+  "inline-flex items-center rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-muted";
+
+// Section headings above cards and lists
+export const eyebrow = "text-xs font-semibold uppercase tracking-wider text-brand-ink";

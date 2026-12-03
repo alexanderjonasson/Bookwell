@@ -124,12 +124,12 @@ async function CalendarContent({ searchParams }: Props) {
             <section
               key={day}
               aria-labelledby={headingId}
-              className="border-b border-gray-200 py-3 last:border-b-0 md:border-b-0 md:py-0 dark:border-gray-800">
+              className="border-b border-line py-3 last:border-b-0 md:border-b-0 md:py-0">
               <h3
                 id={headingId}
                 aria-current={isToday ? "date" : undefined}
                 className={`mb-2 flex h-10 items-center rounded-lg px-2 text-sm font-semibold md:justify-center ${
-                  isToday ? "bg-blue-600 text-white" : ""
+                  isToday ? "bg-brand text-on-brand" : ""
                 }`}>
                 <span aria-hidden="true">{dayLabel.format(noon(day))}</span>
                 <span className="sr-only">{fullDayLabel.format(noon(day))}</span>
@@ -142,7 +142,7 @@ async function CalendarContent({ searchParams }: Props) {
               {/* On wide screens each time is placed by its start and length,
                   over a line for every hour; on phones it is a plain list */}
               <ol
-                className="space-y-2 md:relative md:h-[var(--day-height)] md:space-y-0 md:bg-[repeating-linear-gradient(to_bottom,var(--line)_0,var(--line)_1px,transparent_1px,transparent_var(--hour))] md:[--line:var(--color-gray-200)] md:dark:[--line:var(--color-gray-800)]"
+                className="space-y-2 md:relative md:h-[var(--day-height)] md:space-y-0 md:bg-[repeating-linear-gradient(to_bottom,var(--line)_0,var(--line)_1px,transparent_1px,transparent_var(--hour))]"
                 style={{
                   ["--hour" as string]: `${HOUR_PX}px`,
                   ["--day-height" as string]: `${hours.length * HOUR_PX}px`,
@@ -161,8 +161,8 @@ async function CalendarContent({ searchParams }: Props) {
                       key={time.id}
                       className={`overflow-hidden rounded-md border px-2 py-1 text-xs leading-tight md:absolute md:inset-x-0 md:top-[var(--top)] md:h-[var(--height)] ${
                         time.booking ?
-                          "border-blue-700 bg-blue-600 text-white"
-                        : "border-green-600 bg-green-50 text-green-950 dark:border-green-500 dark:bg-green-950 dark:text-green-50"
+                          "border-brand bg-brand text-on-brand"
+                        : "border-dashed border-brand/60 bg-brand-soft text-brand-ink"
                       } ${isPast ? "opacity-60" : ""}`}
                       // The columns are narrow, so the full text is also a tooltip
                       title={`${range} ${time.service.name}: ${
@@ -193,8 +193,8 @@ async function CalendarContent({ searchParams }: Props) {
 
 export default function CalendarPage(props: Props) {
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-12">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Admin</h1>
+    <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+      <h1 className="text-3xl font-semibold tracking-tight">Admin</h1>
       <AdminNav current="/admin/calendar" />
       <Suspense fallback={<p className={`mt-2 ${mutedText}`}>Loading...</p>}>
         <CalendarContent {...props} />
