@@ -10,6 +10,8 @@ jobs:
   checks:
     name: Lint, types and unit tests
     runs-on: ubuntu-latest
+    # Stop a job that hangs instead of waiting for GitHub's 6-hour limit
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
 
@@ -40,6 +42,7 @@ jobs:
   e2e:
     name: End-to-end and accessibility tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     # A throwaway PostgreSQL database that only exists while the job runs
     services:
@@ -79,11 +82,34 @@ jobs:
       - name: Create auth secret
         run: echo "BETTER_AUTH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
 
+      # The browser is cached between runs, keyed on the Playwright version,
+      # so it is only downloaded again when Playwright is updated
+      - name: Find the Playwright version
+        id: playwright
+        run: echo "version=$(node -p 'require("@playwright/test/package.json").version')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browser
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      # A download that hangs fails after a few minutes instead of blocking the run
       - name: Install Playwright browser
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 5
         run: npx playwright install --with-deps chromium
+
+      # With the browser from the cache, only the system libraries it needs are installed
+      - name: Install browser system libraries
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        timeout-minutes: 5
+        run: npx playwright install-deps chromium
 
       # Builds the app, starts it and runs the Playwright tests against it
       - name: End-to-end tests
+        timeout-minutes: 10
         run: npm run test:e2e
 
       # Screenshots and traces of failed tests, to see what went wrong
