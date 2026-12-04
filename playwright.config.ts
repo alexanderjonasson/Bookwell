@@ -13,6 +13,9 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "retain-on-failure",
+    // No entrance animations, so the accessibility checks never see text
+    // halfway through fading in
+    contextOptions: { reducedMotion: "reduce" },
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   // Builds and starts the app on its own port, connected to the test database.

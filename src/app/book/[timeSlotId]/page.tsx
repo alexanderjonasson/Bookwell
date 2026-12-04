@@ -56,7 +56,7 @@ async function BookingContent({
   const { service } = timeSlot;
 
   return (
-    <div className={card}>
+    <div className={`rise ${card}`}>
       <p className={`text-sm font-medium ${mutedText}`}>Confirm your booking</p>
       <h1 className="font-serif mt-1 text-2xl">{service.name}</h1>
 

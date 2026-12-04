@@ -4,7 +4,7 @@ import Link from "next/link";
 import { DemoButtons } from "@/components/DemoButtons";
 import { NextFreeTimes, NextFreeTimesFallback } from "@/components/NextFreeTimes";
 import { isDemoMode } from "@/lib/demo";
-import { button, link, mutedText } from "@/lib/ui";
+import { button, link, mutedText, stagger } from "@/lib/ui";
 
 export const metadata: Metadata = {
   title: { absolute: "Bookwell – Online booking for small businesses" },
@@ -76,15 +76,15 @@ export default function LandingPage() {
           lower edge, so the first thing a visitor sees is something to book */}
       <div className="border-b border-line bg-brand-soft">
         <div className="mx-auto w-full max-w-3xl px-4 pt-16 pb-36 text-center sm:px-6 lg:pt-24 lg:pb-40">
-          <h1 className="font-serif mx-auto max-w-[16ch] text-5xl leading-[1.05] text-balance sm:text-6xl lg:text-7xl">
+          <h1 style={stagger(0)} className="rise font-serif mx-auto max-w-[16ch] text-5xl leading-[1.05] text-balance sm:text-6xl lg:text-7xl">
             Booking for small businesses
           </h1>
-          <p className={`mx-auto mt-6 max-w-[48ch] text-lg text-pretty ${mutedText}`}>
+          <p style={stagger(1)} className={`rise mx-auto mt-6 max-w-[48ch] text-lg text-pretty ${mutedText}`}>
             Customers pick a free time and book it in seconds, and can cancel
             whenever they like. You decide which services and times there are,
             and see every booking.
           </p>
-          <div className="mt-8">
+          <div style={stagger(2)} className="rise mt-8">
             <CallToAction />
           </div>
         </div>
@@ -103,7 +103,7 @@ export default function LandingPage() {
           </h2>
           <ol className="mt-8 grid gap-8 md:grid-cols-3">
             {steps.map(([title, text], i) => (
-              <li key={title} className="border-t-2 border-ink pt-4">
+              <li key={title} className="reveal border-t-2 border-ink pt-4">
                 <h3 className="font-semibold">
                   <span className="mr-2 tabular-nums text-brand-ink">{i + 1}.</span>
                   {title}
@@ -117,11 +117,11 @@ export default function LandingPage() {
 
       <section aria-label="What you get" className="border-t border-line bg-surface">
         <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-2">
-          <div>
+          <div className="reveal">
             <h2 className="font-serif text-3xl">For your customers</h2>
             <List items={forCustomers} />
           </div>
-          <div>
+          <div className="reveal">
             <h2 className="font-serif text-3xl">For you</h2>
             <List items={forBusiness} />
           </div>
@@ -142,7 +142,7 @@ export default function LandingPage() {
           </p>
           <dl className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-2">
             {decisions.map(([term, text]) => (
-              <div key={term} className="border-t border-line pt-4">
+              <div key={term} className="reveal border-t border-line pt-4">
                 <dt className="font-semibold">{term}</dt>
                 <dd className={`mt-1 ${mutedText}`}>{text}</dd>
               </div>

@@ -5,7 +5,7 @@ import { findFreeTimes } from "@/lib/free-times";
 import { formatTimeRange, formatTimeSlot } from "@/lib/format";
 import { formatDuration } from "@/lib/services";
 import { TIME_ZONE } from "@/lib/time-zone";
-import { focusRing, link, mutedText } from "@/lib/ui";
+import { focusRing, link, mutedText, stagger } from "@/lib/ui";
 
 const weekday = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, weekday: "long" });
 const date = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, day: "numeric", month: "short" });
@@ -23,7 +23,8 @@ export async function NextFreeTimes() {
   return (
     <section
       aria-labelledby="next-free-times"
-      className="rounded-xl border border-line bg-surface px-5 py-5 shadow-[0_24px_48px_-28px_rgb(43_16_41/0.35)] sm:px-7 sm:py-6">
+      style={stagger(3)}
+      className="rise rounded-xl border border-line bg-surface px-5 py-5 shadow-[0_24px_48px_-28px_rgb(43_16_41/0.35)] sm:px-7 sm:py-6">
       <div className="flex items-baseline justify-between gap-4">
         <h2 id="next-free-times" className="font-serif text-xl">
           Next free times
@@ -38,7 +39,7 @@ export async function NextFreeTimes() {
       : <div className="mt-5 grid gap-x-6 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
           {/* Two days are enough on a phone, where the columns stack */}
           {days.map((times, i) => (
-            <div key={times[0].id} className={i >= 2 ? "max-sm:hidden" : undefined}>
+            <div key={times[0].id} style={stagger(4 + i)} className={`rise ${i >= 2 ? "max-sm:hidden" : ""}`}>
               <h3 className="border-b border-line pb-2">
                 <span className="font-semibold">{weekday.format(times[0].startsAt)}</span>{" "}
                 <span className={`text-sm ${mutedText}`}>{date.format(times[0].startsAt)}</span>
@@ -49,7 +50,7 @@ export async function NextFreeTimes() {
                     <Link
                       href={`/book/${time.id}`}
                       aria-label={`Book ${time.service.name} ${formatTimeSlot(time.startsAt, time.endsAt)}`}
-                      className={`group flex items-baseline justify-between gap-3 rounded-lg bg-brand-soft px-3 py-2 transition-colors hover:bg-brand hover:text-on-brand ${focusRing}`}>
+                      className={`group flex items-baseline justify-between gap-3 rounded-lg bg-brand-soft px-3 py-2 transition-[background-color,color,translate] duration-200 hover:-translate-y-0.5 hover:bg-brand hover:text-on-brand ${focusRing}`}>
                       <span className="min-w-0">
                         <span className="block font-semibold tabular-nums">
                           {formatTimeRange(time.startsAt, time.endsAt)}

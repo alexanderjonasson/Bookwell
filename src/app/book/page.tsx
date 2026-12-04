@@ -8,7 +8,7 @@ import { formatTimeRange, formatTimeSlot } from "@/lib/format";
 import { formatDuration } from "@/lib/services";
 import { addDays, startOfWeek, stockholmDay, weekDays, weekFromParam, weekNumber } from "@/lib/calendar";
 import { findFreeTimes } from "@/lib/free-times";
-import { button, buttonDanger, card, focusRing, link, meta, mutedText } from "@/lib/ui";
+import { button, buttonDanger, card, focusRing, link, meta, mutedText, stagger } from "@/lib/ui";
 import { cancelBooking } from "../booking-actions";
 
 export const metadata: Metadata = { title: "Book a time" };
@@ -150,14 +150,15 @@ async function BookingSections({ searchParams }: { searchParams: PageProps<"/boo
         : weekTimes.length === 0 ?
           <p className={`mt-6 ${mutedText}`}>No free times this week.</p>
         : <div className="mt-6 grid border-t-2 border-ink md:grid-cols-7">
-            {days.map((day) => {
+            {days.map((day, dayIndex) => {
               const dayTimes = weekTimes.filter((slot) => stockholmDay(slot.startsAt) === day);
               const isToday = day === today;
               return (
                 <section
                   key={day}
                   aria-labelledby={`day-${day}`}
-                  className={`border-b border-line py-3 md:border-b-0 md:border-l md:px-2 md:first:border-l-0 md:first:pl-0 ${
+                  style={stagger(dayIndex)}
+                  className={`rise border-b border-line py-3 md:border-b-0 md:border-l md:px-2 md:first:border-l-0 md:first:pl-0 ${
                     dayTimes.length === 0 ? "max-md:hidden" : ""
                   }`}>
                   <h3 id={`day-${day}`} className="flex items-baseline gap-2 md:block">
@@ -177,7 +178,7 @@ async function BookingSections({ searchParams }: { searchParams: PageProps<"/boo
                           <li key={slot.id}>
                             <Link
                               href={session ? `/book/${slot.id}` : "/sign-in"}
-                              className={`block rounded-md border border-brand/25 bg-brand-soft px-3 py-2 transition-colors hover:border-brand hover:bg-surface ${focusRing}`}>
+                              className={`block rounded-md border border-brand/25 bg-brand-soft px-3 py-2 transition-[background-color,border-color,translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-brand hover:bg-surface hover:shadow-[0_8px_20px_-12px_rgb(43_16_41/0.4)] ${focusRing}`}>
                               {/* The hidden words make the name read "Book 09:00–09:45
                                   Consultation, Monday 7 December" for screen readers */}
                               <span className="sr-only">{session ? "Book" : "Sign in to book"} </span>
@@ -231,7 +232,11 @@ async function BookedMessage({ searchParams }: { searchParams: PageProps<"/book"
   if (booked !== "1") return null;
 
   return (
-    <p role="status" className="rounded-lg border border-success/30 bg-success-soft px-5 py-4 font-medium text-success">
+    <p role="status" className="rise flex items-center gap-3 rounded-lg border border-success/30 bg-success-soft px-5 py-4 font-medium text-success">
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="confirm-tick size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m7.5 12.5 3 3 6-6.5" pathLength={1} />
+      </svg>
       Your booking is confirmed. You can see it under Your bookings.
     </p>
   );
@@ -240,8 +245,8 @@ async function BookedMessage({ searchParams }: { searchParams: PageProps<"/book"
 export default function BookPage({ searchParams }: PageProps<"/book">) {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
-      <h1 className="font-serif text-5xl sm:text-6xl">Book a time</h1>
-      <p className={`mt-3 max-w-[52ch] text-lg ${mutedText}`}>
+      <h1 className="rise font-serif text-5xl sm:text-6xl">Book a time</h1>
+      <p style={stagger(1)} className={`rise mt-3 max-w-[52ch] text-lg ${mutedText}`}>
         Pick a free time below. It&apos;s confirmed straight away, and you can cancel it here whenever you like.
       </p>
       <div className="mt-10 space-y-12">
