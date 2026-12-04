@@ -46,7 +46,7 @@ function CallToAction() {
   // On the live demo visitors sign in with one click; elsewhere they sign up
   return isDemoMode() ?
       <DemoButtons />
-    : <div className="flex flex-wrap gap-3">
+    : <div className="flex flex-wrap justify-center gap-3">
         <Link href="/book" className={button("primary", "lg")}>
           Book a time
         </Link>
@@ -72,12 +72,14 @@ function List({ items }: { items: string[] }) {
 export default function LandingPage() {
   return (
     <main>
-      <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 pt-14 pb-16 sm:px-6 lg:grid-cols-[1fr_minmax(0,28rem)] lg:items-center lg:gap-16 lg:pt-20 lg:pb-24">
-        <div>
-          <h1 className="font-serif max-w-[14ch] text-5xl leading-[1.05] text-balance sm:text-6xl lg:text-7xl">
+      {/* A plum band with the pitch, and the real free times overlapping its
+          lower edge, so the first thing a visitor sees is something to book */}
+      <div className="border-b border-line bg-brand-soft">
+        <div className="mx-auto w-full max-w-3xl px-4 pt-16 pb-36 text-center sm:px-6 lg:pt-24 lg:pb-40">
+          <h1 className="font-serif mx-auto max-w-[16ch] text-5xl leading-[1.05] text-balance sm:text-6xl lg:text-7xl">
             Booking for small businesses
           </h1>
-          <p className={`mt-6 max-w-[46ch] text-lg text-pretty ${mutedText}`}>
+          <p className={`mx-auto mt-6 max-w-[48ch] text-lg text-pretty ${mutedText}`}>
             Customers pick a free time and book it in seconds, and can cancel
             whenever they like. You decide which services and times there are,
             and see every booking.
@@ -86,7 +88,9 @@ export default function LandingPage() {
             <CallToAction />
           </div>
         </div>
+      </div>
 
+      <div className="relative mx-auto -mt-24 w-full max-w-6xl px-4 pb-16 sm:px-6 lg:-mt-28">
         <Suspense fallback={<NextFreeTimesFallback />}>
           <NextFreeTimes />
         </Suspense>
