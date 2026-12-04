@@ -2,18 +2,18 @@
 
 import { useActionState } from "react";
 import { signInAsDemo } from "@/app/auth-actions";
-import { buttonSecondary, errorText, mutedText } from "@/lib/ui";
+import { button, errorText, mutedText } from "@/lib/ui";
 
 const options = [
-  {
-    account: "admin",
-    label: "Demo admin",
-    detail: "Add services and times, see every booking",
-  },
   {
     account: "customer",
     label: "Demo customer",
     detail: "Book a time with a message, and cancel it",
+  },
+  {
+    account: "admin",
+    label: "Demo admin",
+    detail: "Add services and times, see every booking",
   },
 ] as const;
 
@@ -22,41 +22,35 @@ export function DemoSignIn() {
   const [state, formAction, pending] = useActionState(signInAsDemo, null);
 
   return (
-    <section
-      aria-labelledby="demo-heading"
-      className="mt-6 rounded-xl border border-brand/30 bg-brand-soft p-4">
-      <h2 id="demo-heading" className="text-sm font-semibold">
-        Demo accounts
+    <section aria-labelledby="demo-heading">
+      <h2 id="demo-heading" className="font-semibold">
+        Try it without signing up
       </h2>
-      <p className={`mt-1 text-sm ${mutedText}`}>
-        Try the app without signing up. Everything resets every night.
-      </p>
-      {pending && (
-        <p role="status" className={`mt-2 text-sm ${mutedText}`}>
-          Signing in...
-        </p>
-      )}
+      <p className={`mt-1 text-sm ${mutedText}`}>Everything you change resets every night.</p>
 
-      <div className="mt-3 grid gap-2">
+      <div className="mt-4 grid gap-4">
         {options.map((option) => (
-          <form key={option.account} action={formAction} className="flex flex-col gap-1">
+          <form key={option.account} action={formAction}>
             <input type="hidden" name="account" value={option.account} />
             <button
               type="submit"
               disabled={pending}
               aria-describedby={`demo-${option.account}-detail`}
-              className={`${buttonSecondary} w-full`}>
+              className={`${button("secondary")} w-full`}>
               {option.label}
             </button>
-            <p id={`demo-${option.account}-detail`} className={`text-xs ${mutedText}`}>
+            <p id={`demo-${option.account}-detail`} className={`mt-1.5 text-sm ${mutedText}`}>
               {option.detail}
             </p>
           </form>
         ))}
       </div>
 
+      <p role="status" className={`mt-2 min-h-5 text-sm ${mutedText}`}>
+        {pending ? "Signing in..." : ""}
+      </p>
       {state?.error && (
-        <p role="alert" className={`mt-3 ${errorText}`}>
+        <p role="alert" className={errorText}>
           {state.error}
         </p>
       )}

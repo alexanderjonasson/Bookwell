@@ -92,7 +92,7 @@ test("README images", async ({ page, browser }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Next free times" })).toBeVisible();
   await save(page, "landing.png");
   await page.emulateMedia({ colorScheme: "dark" });
   await save(page, "landing-dark.png");
@@ -100,7 +100,7 @@ test("README images", async ({ page, browser }) => {
   // A customer's booking page
   const kim = await signedInPage(browser, KIM, "Kim Lind");
   await kim.goto("/book");
-  await expect(kim.getByRole("region", { name: "Available times" })).toBeVisible();
+  await expect(kim.getByRole("region", { name: "Free times", exact: true })).toBeVisible();
   await kim.evaluate(() => window.scrollTo(0, document.querySelector("#my-bookings")!.getBoundingClientRect().top + window.scrollY - 110));
   await save(kim, "booking.png");
 
@@ -117,7 +117,7 @@ test("README images", async ({ page, browser }) => {
     colorScheme: "dark",
   });
   await phone.goto("/book");
-  await expect(phone.getByRole("region", { name: "Available times" })).toBeVisible();
+  await expect(phone.getByRole("region", { name: "Free times", exact: true })).toBeVisible();
   await phone.evaluate(() => window.scrollTo(0, document.querySelector("#available-times")!.getBoundingClientRect().top + window.scrollY - 80));
   await save(phone, "mobile-dark.png");
 
@@ -129,12 +129,13 @@ test("README images", async ({ page, browser }) => {
     frames.push({ png: await flow.screenshot(), ms });
   };
   await flow.goto("/");
+  await expect(flow.getByRole("region", { name: "Next free times" })).toBeVisible();
   await snap(1800);
-  await flow.getByRole("link", { name: "See the available times" }).click();
-  await expect(flow.getByRole("region", { name: "Available times" })).toBeVisible();
+  await flow.getByRole("link", { name: "All times" }).click();
+  await expect(flow.getByRole("region", { name: "Free times", exact: true })).toBeVisible();
   await flow.evaluate(() => window.scrollTo(0, document.querySelector("#available-times")!.getBoundingClientRect().top + window.scrollY - 80));
   await snap(1600);
-  await flow.getByRole("region", { name: "Available times" }).getByRole("link", { name: /^Book / }).first().click();
+  await flow.getByRole("region", { name: "Free times", exact: true }).getByRole("link", { name: /^Book / }).first().click();
   await expect(flow.getByRole("button", { name: "Confirm booking" })).toBeVisible();
   await snap(1200);
   await flow.getByLabel("Message").pressSequentially("Looking forward to it!", { delay: 30 });

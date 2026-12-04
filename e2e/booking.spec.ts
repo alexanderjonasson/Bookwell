@@ -19,7 +19,7 @@ test("a customer can book a time with a message and cancel it", async ({
 
   await signUp(page, "Kim Customer", "kim@example.test");
 
-  const available = page.getByRole("region", { name: "Available times" });
+  const available = page.getByRole("region", { name: "Free times", exact: true });
   const myBookings = page.getByRole("region", { name: "Your bookings" });
 
   // Book opens a page where the booking is confirmed
@@ -32,11 +32,11 @@ test("a customer can book a time with a message and cancel it", async ({
 
   await expect(page).toHaveURL("/book?booked=1");
   await expect(page.getByRole("main").getByRole("status")).toHaveText(
-    "Your booking is confirmed. See you then!",
+    "Your booking is confirmed. You can see it under Your bookings.",
   );
   await expect(myBookings.getByRole("listitem")).toHaveCount(1);
   await expect(myBookings).toContainText("I want to talk about my website");
-  await expect(available).toContainText("There are no available times");
+  await expect(available).toContainText("There are no free times");
 
   await myBookings.getByRole("button", { name: /^Cancel Consultation/ }).click();
 
@@ -49,7 +49,7 @@ test("the back button on the booking page does not book", async ({ page }) => {
   await signUp(page, "Kim Customer", "kim@example.test");
 
   await page
-    .getByRole("region", { name: "Available times" })
+    .getByRole("region", { name: "Free times", exact: true })
     .getByRole("link", { name: /^Book / })
     .click();
   await page.getByRole("link", { name: "Back" }).click();
@@ -69,7 +69,7 @@ test("a customer is told when someone else booked the time first", async ({
   // Two customers open the same booking page at the same time
   await signUp(page, "Kim Customer", "kim@example.test");
   await page
-    .getByRole("region", { name: "Available times" })
+    .getByRole("region", { name: "Free times", exact: true })
     .getByRole("link", { name: /^Book / })
     .click();
 
@@ -77,7 +77,7 @@ test("a customer is told when someone else booked the time first", async ({
   const otherPage = await otherContext.newPage();
   await signUp(otherPage, "Bo Customer", "bo@example.test");
   await otherPage
-    .getByRole("region", { name: "Available times" })
+    .getByRole("region", { name: "Free times", exact: true })
     .getByRole("link", { name: /^Book / })
     .click();
 
@@ -124,7 +124,7 @@ test("a booked time is not shown to other customers", async ({
 
   await signUp(page, "Kim Customer", "kim@example.test");
   await page
-    .getByRole("region", { name: "Available times" })
+    .getByRole("region", { name: "Free times", exact: true })
     .getByRole("link", { name: /^Book / })
     .click();
   await page.getByRole("button", { name: "Confirm booking" }).click();
@@ -138,8 +138,8 @@ test("a booked time is not shown to other customers", async ({
   await signUp(otherPage, "Bo Customer", "bo@example.test");
 
   await expect(
-    otherPage.getByRole("region", { name: "Available times" }),
-  ).toContainText("There are no available times");
+    otherPage.getByRole("region", { name: "Free times", exact: true }),
+  ).toContainText("There are no free times");
   await otherContext.close();
 });
 
@@ -168,7 +168,7 @@ test("an admin can add a time and customers can see it", async ({
   await expect(page).toHaveURL(/\/admin$/);
 
   const day = daysFromNow(3, 0);
-  await page.getByLabel(/^Service/).selectOption({ label: "Consultation (45 min)" });
+  await page.getByLabel(/^Service(?!s)/).selectOption({ label: "Consultation (45 min)" });
   await page.getByLabel("Date").fill(toDateInputValue(day));
   await page.getByLabel("Start").fill("10:00");
   await page.getByRole("button", { name: "Add time" }).click();
@@ -192,7 +192,7 @@ test("an admin can add a time and customers can see it", async ({
   const customerPage = await customerContext.newPage();
   await customerPage.goto("/book");
   await expect(
-    customerPage.getByRole("region", { name: "Available times" }),
+    customerPage.getByRole("region", { name: "Free times", exact: true }),
   ).toContainText("Consultation");
   await customerContext.close();
 });
@@ -207,7 +207,7 @@ test("times for a removed service are not shown to customers", async ({
   await removeService(serviceId);
   await page.goto("/book");
 
-  const available = page.getByRole("region", { name: "Available times" });
+  const available = page.getByRole("region", { name: "Free times", exact: true });
   await expect(available.getByRole("listitem")).toHaveCount(1);
   await expect(available).not.toContainText("Old service");
 });
@@ -248,7 +248,7 @@ test("the admin sees who booked and their message", async ({ page, browser }) =>
   const customerPage = await customerContext.newPage();
   await signUp(customerPage, "Kim Customer", "kim@example.test");
   await customerPage
-    .getByRole("region", { name: "Available times" })
+    .getByRole("region", { name: "Free times", exact: true })
     .getByRole("link", { name: /^Book / })
     .click();
   await customerPage.getByLabel("Message").fill("Please call me first");

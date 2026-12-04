@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -7,6 +8,8 @@ import { formatTimeSlot } from "@/lib/format";
 import { formatDuration } from "@/lib/services";
 import { ConfirmBookingForm } from "@/components/ConfirmBookingForm";
 import { card, link, mutedText } from "@/lib/ui";
+
+export const metadata: Metadata = { title: "Confirm booking" };
 
 async function BookingContent({
   params,
@@ -57,10 +60,10 @@ async function BookingContent({
       <p className={`text-sm font-medium ${mutedText}`}>Confirm your booking</p>
       <h1 className="mt-1 text-2xl font-bold tracking-tight">{service.name}</h1>
 
-      <dl className="mt-4 grid gap-3 rounded-xl bg-surface-2 p-4 text-sm sm:grid-cols-2">
+      <dl className="mt-5 grid gap-4 border-y border-line py-4 text-sm sm:grid-cols-2">
         <div>
           <dt className={mutedText}>When</dt>
-          <dd className="font-medium">
+          <dd className="font-semibold tabular-nums">
             {formatTimeSlot(timeSlot.startsAt, timeSlot.endsAt)}
           </dd>
         </div>

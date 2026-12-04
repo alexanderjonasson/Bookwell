@@ -96,3 +96,13 @@ export function visibleHours(times: { startsAt: Date; endsAt: Date }[]) {
   }
   return { first, last };
 }
+
+// Groups times by the day they are on in Stockholm, keeping their order
+export function groupByDay<T extends { startsAt: Date }>(times: T[]): T[][] {
+  const days = new Map<string, T[]>();
+  for (const time of times) {
+    const day = stockholmDay(time.startsAt);
+    days.set(day, [...(days.get(day) ?? []), time]);
+  }
+  return [...days.values()];
+}

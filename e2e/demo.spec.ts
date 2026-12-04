@@ -30,14 +30,14 @@ test("visitors sign in to the demo admin and customer with one click", async ({
   await expect(page).toHaveURL(/\/sign-in$/);
 
   // Demo admin goes straight to the admin page
-  const demo = page.getByRole("region", { name: "Demo accounts" });
+  const demo = page.getByRole("region", { name: "Try it without signing up" });
   await demo.getByRole("button", { name: "Demo admin" }).click();
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("navigation", { name: "Main" })).toContainText("Demo Admin");
 
   // Demo customer goes to the booking page
   await page.getByRole("button", { name: "Sign out" }).click();
-  await page.getByRole("region", { name: "Demo accounts" }).getByRole("button", { name: "Demo customer" }).click();
+  await page.getByRole("region", { name: "Try it without signing up" }).getByRole("button", { name: "Demo customer" }).click();
   await expect(page).toHaveURL(/\/book$/);
   await expect(page.getByRole("navigation", { name: "Main" })).toContainText("Demo Customer");
 });
@@ -47,10 +47,10 @@ test("the demo sign-in explains when the demo accounts are missing", async ({
 }) => {
   await page.goto("/sign-in");
   await page
-    .getByRole("region", { name: "Demo accounts" })
+    .getByRole("region", { name: "Try it without signing up" })
     .getByRole("button", { name: "Demo customer" })
     .click();
   await expect(
-    page.getByRole("region", { name: "Demo accounts" }).getByRole("alert"),
+    page.getByRole("region", { name: "Try it without signing up" }).getByRole("alert"),
   ).toHaveText(/demo account is not set up/);
 });

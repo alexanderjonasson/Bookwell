@@ -1,20 +1,17 @@
-import { LogoMark } from "@/components/Logo";
+import type { Metadata } from "next";
 import { SignUpForm } from "@/components/SignUpForm";
-import { card, mutedText } from "@/lib/ui";
+import { mutedText } from "@/lib/ui";
+
+export const metadata: Metadata = { title: "Create account" };
 
 export default function SignUpPage() {
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-12 sm:py-16">
-      <div className="mb-6 flex justify-center">
-        <LogoMark className="size-11" />
-      </div>
-      <div className={`${card} sm:p-8`}>
-        <h1 className="text-2xl font-semibold tracking-tight">Create account</h1>
-        <p className={`mt-1 mb-6 text-sm ${mutedText}`}>
-          It only takes a minute.
-        </p>
-        <SignUpForm />
-      </div>
+    <main className="mx-auto w-full max-w-sm px-4 py-12 sm:py-16">
+      <h1 className="text-3xl font-bold tracking-tight">Create account</h1>
+      <p className={`mt-2 mb-8 ${mutedText}`}>
+        You need an account to book, so you can see and cancel your bookings.
+      </p>
+      <SignUpForm />
     </main>
   );
 }
