@@ -1,7 +1,5 @@
-// Picks light or dark mode before the page is drawn, so it never flashes the
-// wrong theme: a choice saved with the theme button wins, otherwise the
-// system setting is followed (and followed live if it changes).
-// It has to be plain inline JavaScript in <head>, before React loads.
+// Inline in <head> so the theme is set before the first paint. A saved
+// choice wins, otherwise it follows the system setting.
 const script = `(() => {
   const root = document.documentElement;
   const system = window.matchMedia("(prefers-color-scheme: dark)");

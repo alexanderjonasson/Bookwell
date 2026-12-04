@@ -20,7 +20,6 @@ const times: [number, number, number, boolean][] = [
 export function ProductPreview() {
   return (
     <div aria-hidden="true" className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xl shadow-ink/5">
-      {/* Window bar */}
       <div className="flex items-center gap-1.5 border-b border-line bg-surface-2 px-4 py-3">
         <span className="size-2.5 rounded-full bg-line-strong" />
         <span className="size-2.5 rounded-full bg-line-strong" />

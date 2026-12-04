@@ -1,7 +1,6 @@
-// Date rules for the admin calendar, kept free from the database and
-// Next.js so they can be unit tested on their own. Days are plain
-// "YYYY-MM-DD" strings in Stockholm time, and only become exact moments
-// at the edges (stockholmTimeToDate), so daylight saving can't shift a day.
+// Days are plain "YYYY-MM-DD" strings in Stockholm time and only become
+// exact moments at the edges (stockholmTimeToDate), so daylight saving
+// can't shift a day.
 import { stockholmTimeToDate, TIME_ZONE } from "./time-zone";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

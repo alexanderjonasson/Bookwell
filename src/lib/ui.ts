@@ -1,7 +1,5 @@
-// Shared Tailwind classes, so buttons, inputs and cards look the same
-// everywhere. Colours come from the design tokens in globals.css, so the
-// same classes work in light and dark mode. Every interactive element has a
-// visible focus ring for keyboard users.
+// Shared Tailwind classes. Colours come from the tokens in globals.css, so
+// they work in both themes.
 
 export const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
@@ -30,9 +28,7 @@ export const errorText = "text-sm font-medium text-danger";
 
 export const successText = "text-sm font-medium text-success";
 
-// A small rounded label, for example a service's length
 export const badge =
   "inline-flex items-center rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-muted";
 
-// Section headings above cards and lists
 export const eyebrow = "text-xs font-semibold uppercase tracking-wider text-brand-ink";

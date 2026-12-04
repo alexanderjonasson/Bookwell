@@ -19,7 +19,6 @@ async function AdminContent() {
       select: { id: true, name: true, durationMinutes: true },
       orderBy: { name: "asc" },
     }),
-    // Only upcoming times are shown, with their service and who booked them
     prisma.timeSlot.findMany({
       where: { startsAt: { gte: new Date() } },
       include: {

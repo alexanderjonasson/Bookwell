@@ -1,5 +1,3 @@
-// The rules for time slots, kept free from the database and Next.js
-// so they can be unit tested on their own.
 import { z } from "zod";
 import { stockholmTimeToDate } from "./time-zone";
 
@@ -45,7 +43,6 @@ export function parseTimeSlot(
   return { success: true, data: { serviceId, startsAt } };
 }
 
-// The end of a time is the start plus the length of the service
 export function calculateEnd(startsAt: Date, durationMinutes: number) {
   return new Date(startsAt.getTime() + durationMinutes * 60_000);
 }

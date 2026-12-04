@@ -4,8 +4,6 @@ import { useActionState } from "react";
 import { signInAsDemo } from "@/app/auth-actions";
 import { buttonPrimary, buttonSecondary, errorText } from "@/lib/ui";
 
-// The landing page's one-click demo sign-in, as two big buttons.
-// Only rendered on the live demo (DEMO_MODE=true).
 export function DemoButtons() {
   const [state, formAction, pending] = useActionState(signInAsDemo, null);
 

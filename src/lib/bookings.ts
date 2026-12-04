@@ -1,4 +1,3 @@
-// The rules for bookings, kept free from the database so they can be unit tested.
 import { z } from "zod";
 
 export const maxNoteLength = 500;
@@ -28,6 +27,5 @@ export function parseBooking(values: {
   }
 
   const { timeSlotId, note } = result.data;
-  // An empty message is saved as "no message"
   return { success: true, data: { timeSlotId, note: note || null } };
 }
