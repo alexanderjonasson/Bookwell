@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/dal";
 import { parseService, type ServiceValues } from "@/lib/services";
 
-// On error the typed values are sent back so the form can show them again
 export type ServiceFormState =
   | { error: string; values: ServiceValues }
   | { success: true }

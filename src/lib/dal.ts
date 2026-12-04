@@ -1,5 +1,4 @@
-// Data Access Layer: every check of who is signed in goes through here,
-// so the rules live in one place and always run on the server.
+// Every check of who is signed in goes through here, on the server.
 import "server-only";
 
 import { cache } from "react";

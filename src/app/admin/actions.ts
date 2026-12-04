@@ -12,7 +12,6 @@ import {
 
 const OVERLAP_MESSAGE = "This time overlaps with an existing time";
 
-// On error the typed values are sent back so the form can show them again
 export type TimeSlotFormState =
   | { error: string; values: TimeSlotValues }
   | { success: true }
@@ -39,7 +38,6 @@ export async function createTimeSlot(
 
   const { serviceId, startsAt } = result.data;
 
-  // The service must exist and not be removed
   const service = await prisma.service.findFirst({
     where: { id: serviceId, isActive: true },
   });

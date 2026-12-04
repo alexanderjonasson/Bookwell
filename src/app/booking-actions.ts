@@ -7,7 +7,6 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/dal";
 import { parseBooking } from "@/lib/bookings";
 
-// On error the message is sent back so the form can show it again
 export type BookingFormState = { error: string; note: string } | null;
 
 export async function bookTimeSlot(
@@ -57,7 +56,6 @@ export async function bookTimeSlot(
     throw error;
   }
 
-  // redirect() works by throwing, so it is called outside the try/catch
   redirect("/book?booked=1");
 }
 

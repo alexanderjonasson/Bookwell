@@ -1,4 +1,3 @@
-// The rules for services, kept free from the database so they can be unit tested.
 import { z } from "zod";
 
 // The lengths an admin can pick from, in minutes
@@ -27,7 +26,6 @@ const serviceSchema = z.object({
     .string()
     .trim()
     .max(200, { error: "The description can be at most 200 characters" }),
-  // The form sends text, so it is turned into a number and checked against the list
   durationMinutes: z.coerce
     .number({ error: "Pick a length from the list" })
     .refine(
@@ -44,7 +42,6 @@ export function parseService(values: ServiceValues): ParseResult {
   }
 
   const { name, description, durationMinutes } = result.data;
-  // An empty description is saved as "no description"
   return {
     success: true,
     data: { name, description: description || null, durationMinutes },

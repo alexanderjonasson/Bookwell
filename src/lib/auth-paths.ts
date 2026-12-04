@@ -1,12 +1,7 @@
-// Better Auth comes with many endpoints (change password, change email,
-// delete user, reset password ...). This app only signs people up, in and
-// out, and reads the session, all from the server. Every other endpoint is
-// switched off, so nobody can call it directly over HTTP. That matters for
-// the live demo, where everyone shares the same demo accounts: otherwise a
-// visitor could change the demo password and lock everyone else out.
-//
-// An allow list rather than a block list, so endpoints added in a future
-// Better Auth version stay closed until the app chooses to use them.
+// Better Auth exposes endpoints like change password and delete user over
+// HTTP. With shared demo accounts that would let one visitor lock everyone
+// else out, so only what the app uses is open. An allow list, so endpoints
+// added in later versions start out closed.
 export const ALLOWED_AUTH_PATHS = [
   "/sign-up/email",
   "/sign-in/email",
