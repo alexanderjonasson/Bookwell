@@ -40,8 +40,21 @@ async function signedInPage(browser: Browser, email: string, name: string, optio
   return page;
 }
 
+// Lets the entrance animations finish, so nothing is caught halfway. The
+// scroll-linked ones are left out: they only finish when scrolled past.
+const settled = (page: Page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.timeline === document.timeline)
+        .map((animation) => animation.finished),
+    ),
+  );
+
 async function save(page: Page, name: string, clipHeight?: number) {
   await page.waitForTimeout(400); // fonts and transitions
+  await settled(page);
   const size = page.viewportSize()!;
   await page.screenshot({
     path: path.join(docs, name),
@@ -126,6 +139,7 @@ test("README images", async ({ page, browser }) => {
   const frames: { png: Buffer; ms: number }[] = [];
   const snap = async (ms: number) => {
     await flow.waitForTimeout(350);
+    await settled(flow);
     frames.push({ png: await flow.screenshot(), ms });
   };
   await flow.goto("/");

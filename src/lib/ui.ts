@@ -1,10 +1,12 @@
+import type { CSSProperties } from "react";
+
 // Shared Tailwind classes. Colours come from the tokens in globals.css, so
 // they work in both themes.
 
 export const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
 
-const buttonBase = `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`;
+const buttonBase = `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-semibold transition-[color,background-color,border-color,scale] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`;
 
 // Colour and size are kept apart so two classes never set the same property
 // on one element (px-3 and px-5, say), where the CSS order decides who wins.
@@ -47,6 +49,9 @@ export const mutedText = "text-muted";
 export const errorText = "text-sm font-medium text-danger";
 
 export const successText = "text-sm font-medium text-success";
+
+// The position in a list, read by the .rise animation in globals.css
+export const stagger = (i: number): CSSProperties & Record<"--i", number> => ({ "--i": i });
 
 // Small facts next to a name, like a service's length
 export const meta = "text-sm text-muted tabular-nums";
