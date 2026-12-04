@@ -19,7 +19,7 @@ const steps = [
 ];
 
 const forCustomers = [
-  "See every free time, grouped by day",
+  "See the free times a week at a time",
   "Book in a few clicks, with an optional message",
   "Cancel from the same page if plans change",
   "Works with a keyboard, a screen reader and on any phone",
@@ -74,7 +74,7 @@ export default function LandingPage() {
     <main>
       <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 pt-14 pb-16 sm:px-6 lg:grid-cols-[1fr_minmax(0,28rem)] lg:items-center lg:gap-16 lg:pt-20 lg:pb-24">
         <div>
-          <h1 className="max-w-[14ch] text-5xl leading-[1.02] font-bold tracking-[-0.035em] text-balance sm:text-6xl lg:text-7xl">
+          <h1 className="font-serif max-w-[14ch] text-5xl leading-[1.05] text-balance sm:text-6xl lg:text-7xl">
             Booking for small businesses
           </h1>
           <p className={`mt-6 max-w-[46ch] text-lg text-pretty ${mutedText}`}>
@@ -94,7 +94,7 @@ export default function LandingPage() {
 
       <section aria-labelledby="how-it-works" className="border-t border-line">
         <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
-          <h2 id="how-it-works" className="text-2xl font-bold tracking-tight">
+          <h2 id="how-it-works" className="font-serif text-3xl">
             How it works
           </h2>
           <ol className="mt-8 grid gap-8 md:grid-cols-3">
@@ -114,11 +114,11 @@ export default function LandingPage() {
       <section aria-label="What you get" className="border-t border-line bg-surface">
         <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-2">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">For your customers</h2>
+            <h2 className="font-serif text-3xl">For your customers</h2>
             <List items={forCustomers} />
           </div>
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">For you</h2>
+            <h2 className="font-serif text-3xl">For you</h2>
             <List items={forBusiness} />
           </div>
         </div>
@@ -126,7 +126,7 @@ export default function LandingPage() {
 
       <section aria-labelledby="how-its-built" className="border-t border-line">
         <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
-          <h2 id="how-its-built" className="text-2xl font-bold tracking-tight">
+          <h2 id="how-its-built" className="font-serif text-3xl">
             How it&apos;s built
           </h2>
           <p className={`mt-3 max-w-[60ch] ${mutedText}`}>

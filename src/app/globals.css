@@ -11,11 +11,11 @@
 :root {
   color-scheme: light;
 
-  --bg: #f6f6f7; /* page background */
+  --bg: #f9f6f8; /* page background, a faint plum white */
   --surface: #ffffff; /* panels and inputs */
-  --surface-2: #efeef1; /* hovers and insets */
-  --line: #e2e0e6; /* borders and the hour lines */
-  --line-strong: #c8c4cf;
+  --surface-2: #f2ecf1; /* hovers and insets */
+  --line: #e8dfe6; /* borders and the hour lines */
+  --line-strong: #cdc1cb;
   --ink: #1c1a21; /* main text */
   --muted: #5f5a68; /* secondary text */
 
@@ -79,6 +79,7 @@
   --color-notice-soft: var(--notice-soft);
 
   --font-sans: var(--font-familjen), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-young-serif), ui-serif, Georgia, serif;
 }
 
 body {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Familjen_Grotesk } from "next/font/google";
+import { Familjen_Grotesk, Young_Serif } from "next/font/google";
 import { DemoBanner } from "@/components/DemoBanner";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -10,6 +10,14 @@ import "./globals.css";
 // Familjen Grotesk is drawn by Familjen, a studio in Stockholm
 const familjen = Familjen_Grotesk({
   variable: "--font-familjen",
+  subsets: ["latin"],
+});
+
+// Young Serif for headings: warm and a little old-fashioned, like the name
+// on a salon's sign. It only comes in one weight, so headings stay regular.
+const youngSerif = Young_Serif({
+  variable: "--font-young-serif",
+  weight: "400",
   subsets: ["latin"],
 });
 
@@ -25,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${familjen.variable} h-full antialiased`}>
+      className={`${familjen.variable} ${youngSerif.variable} h-full antialiased`}>
       <head>
         <ThemeScript />
       </head>
