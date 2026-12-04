@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -8,6 +9,8 @@ import { AdminNav } from "@/components/AdminNav";
 import { TimeSlotForm } from "@/components/TimeSlotForm";
 import { buttonDanger, card, link, mutedText } from "@/lib/ui";
 import { deleteTimeSlot } from "./actions";
+
+export const metadata: Metadata = { title: "Admin" };
 
 async function AdminContent() {
   await connection();
@@ -110,7 +113,7 @@ async function AdminContent() {
 export default function AdminPage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-semibold tracking-tight">Admin</h1>
+      <h1 className="text-4xl font-bold tracking-[-0.03em]">Admin</h1>
       <AdminNav current="/admin" />
       <Suspense fallback={<p className={`mt-2 ${mutedText}`}>Loading...</p>}>
         <AdminContent />

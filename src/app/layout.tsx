@@ -1,24 +1,20 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Familjen_Grotesk } from "next/font/google";
 import { DemoBanner } from "@/components/DemoBanner";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ThemeScript } from "@/components/ThemeScript";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Familjen Grotesk is drawn by Familjen, a studio in Stockholm
+const familjen = Familjen_Grotesk({
+  variable: "--font-familjen",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Bookwell",
+  title: { default: "Bookwell", template: "%s – Bookwell" },
   description: "Book a time that suits you",
 };
 
@@ -29,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      className={`${familjen.variable} h-full antialiased`}>
       <head>
         <ThemeScript />
       </head>
@@ -37,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Lets keyboard users jump past the header straight to the content */}
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-brand focus:px-4 focus:py-2 focus:font-semibold focus:text-on-brand">
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:font-semibold focus:text-on-brand">
           Skip to content
         </a>
         <DemoBanner />

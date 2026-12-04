@@ -10,13 +10,14 @@ test.beforeEach(async () => {
 test("the landing page explains Bookwell and leads to the booking page", async ({ page }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Online booking for small businesses" }),
+    page.getByRole("heading", { level: 1, name: "Booking for small businesses" }),
   ).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Built to hold up" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How it's built" })).toBeVisible();
 
-  await page.getByRole("link", { name: "See the available times" }).click();
+  await expect(page.getByRole("region", { name: "Next free times" })).toBeVisible();
+  await page.getByRole("link", { name: "All times" }).click();
   await expect(page).toHaveURL("/book");
-  await expect(page.getByRole("region", { name: "Available times" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Free times", exact: true })).toBeVisible();
 
   // The logo leads back to the landing page
   await page.getByRole("link", { name: "Bookwell" }).first().click();

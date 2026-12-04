@@ -9,6 +9,7 @@ import {
   weekFromParam,
   weekNumber,
   weekRange,
+  groupByDay,
 } from "./calendar";
 
 // As in the other tests, moments are written in UTC ("Z"), so the results
@@ -113,5 +114,20 @@ describe("visibleHours", () => {
       first: 8,
       last: 24,
     });
+  });
+});
+
+describe("groupByDay", () => {
+  it("groups by the day in Stockholm, not in UTC", () => {
+    // 23:30 UTC on 1 December is already 2 December in Stockholm (UTC+1)
+    const before = { startsAt: new Date("2026-12-01T10:00:00Z") };
+    const late = { startsAt: new Date("2026-12-01T23:30:00Z") };
+    const morning = { startsAt: new Date("2026-12-02T08:00:00Z") };
+
+    expect(groupByDay([before, late, morning])).toEqual([[before], [late, morning]]);
+  });
+
+  it("returns nothing for no times", () => {
+    expect(groupByDay([])).toEqual([]);
   });
 });

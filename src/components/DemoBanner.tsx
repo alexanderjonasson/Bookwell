@@ -7,14 +7,11 @@ export function DemoBanner() {
   if (!isDemoMode()) return null;
 
   return (
-    <aside
-      aria-label="Demo"
-      className="bg-ink px-4 py-2 text-center text-sm text-bg">
-      <strong className="font-semibold">This is a demo.</strong>{" "}
-      <Link href="/sign-in" className={`rounded font-semibold underline underline-offset-4 ${focusRing}`}>
-        Try it with one click
-      </Link>{" "}
-      on the sign-in page. All data resets every night.
+    <aside aria-label="Demo" className="border-b border-line bg-brand-soft px-4 py-2 text-center text-sm text-ink">
+      This is a demo with example data that resets every night.{" "}
+      <Link href="/sign-in" className={`rounded-sm font-semibold text-brand-ink underline underline-offset-4 ${focusRing}`}>
+        Try the demo accounts
+      </Link>
     </aside>
   );
 }

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -47,6 +48,8 @@ const clock = new Intl.DateTimeFormat("en-GB", {
 
 const noon = (day: string) => new Date(`${day}T12:00:00Z`);
 
+export const metadata: Metadata = { title: "Calendar" };
+
 type Props = { searchParams: Promise<{ week?: string | string[] }> };
 
 async function CalendarContent({ searchParams }: Props) {
@@ -76,12 +79,14 @@ async function CalendarContent({ searchParams }: Props) {
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold">Week {weekNumber(monday)}</h2>
+          <h2 className="text-xl font-semibold">
+            Week {weekNumber(monday)}{" "}
+            <span className={`font-normal ${mutedText}`}>{rangeLabel.formatRange(noon(monday), noon(days[6]))}</span>
+          </h2>
           <p className={mutedText}>
-            {rangeLabel.formatRange(noon(monday), noon(days[6]))} ·{" "}
             {times.length === 0 ?
-              "No times this week"
-            : `${booked} of ${times.length} times booked`}
+              "No times this week."
+            : `${booked} of ${times.length} times booked.`}
           </p>
         </div>
         <nav aria-label="Weeks" className="flex gap-2">
@@ -194,7 +199,7 @@ async function CalendarContent({ searchParams }: Props) {
 export default function CalendarPage(props: Props) {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-semibold tracking-tight">Admin</h1>
+      <h1 className="text-4xl font-bold tracking-[-0.03em]">Admin</h1>
       <AdminNav current="/admin/calendar" />
       <Suspense fallback={<p className={`mt-2 ${mutedText}`}>Loading...</p>}>
         <CalendarContent {...props} />

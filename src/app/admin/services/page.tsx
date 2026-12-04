@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { requireAdmin } from "@/lib/dal";
@@ -5,8 +6,10 @@ import { prisma } from "@/lib/prisma";
 import { formatDuration } from "@/lib/services";
 import { AdminNav } from "@/components/AdminNav";
 import { ServiceForm } from "@/components/ServiceForm";
-import { badge, buttonDanger, card, mutedText } from "@/lib/ui";
+import { buttonDanger, card, meta, mutedText } from "@/lib/ui";
 import { removeService } from "./actions";
+
+export const metadata: Metadata = { title: "Services" };
 
 async function ServicesContent() {
   await connection();
@@ -47,7 +50,7 @@ async function ServicesContent() {
                   <p className="font-medium">
                     {service.name}{" "}
                     <span
-                      className={`ml-1 ${badge}`}>
+                      className={`ml-1 font-normal ${meta}`}>
                       {formatDuration(service.durationMinutes)}
                     </span>
                   </p>
@@ -78,7 +81,7 @@ async function ServicesContent() {
 export default function AdminServicesPage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-semibold tracking-tight">Admin</h1>
+      <h1 className="text-4xl font-bold tracking-[-0.03em]">Admin</h1>
       <AdminNav current="/admin/services" />
       <Suspense fallback={<p className={mutedText}>Loading...</p>}>
         <ServicesContent />
