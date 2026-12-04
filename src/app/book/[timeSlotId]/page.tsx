@@ -40,7 +40,7 @@ async function BookingContent({
   if (!timeSlot) {
     return (
       <div className={card}>
-        <h1 className="text-2xl font-bold tracking-tight">
+        <h1 className="font-serif text-2xl">
           This time is no longer available
         </h1>
         <p className={`mt-2 ${mutedText}`}>
@@ -58,7 +58,7 @@ async function BookingContent({
   return (
     <div className={card}>
       <p className={`text-sm font-medium ${mutedText}`}>Confirm your booking</p>
-      <h1 className="mt-1 text-2xl font-bold tracking-tight">{service.name}</h1>
+      <h1 className="font-serif mt-1 text-2xl">{service.name}</h1>
 
       <dl className="mt-5 grid gap-4 border-y border-line py-4 text-sm sm:grid-cols-2">
         <div>

@@ -11,7 +11,7 @@ Online booking for small businesses. Customers pick a time and book it, the busi
 </p>
 
 <p>
-  <img src="docs/booking.png" alt="A customer's booking page with their bookings and the free times grouped by day" width="49%" />
+  <img src="docs/booking.png" alt="A customer's booking page with their bookings and a week of free times, one column per day" width="49%" />
   <img src="docs/calendar.png" alt="The admin's week calendar with booked and free times" width="49%" />
 </p>
 

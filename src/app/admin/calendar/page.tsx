@@ -199,7 +199,7 @@ async function CalendarContent({ searchParams }: Props) {
 export default function CalendarPage(props: Props) {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <h1 className="text-4xl font-bold tracking-[-0.03em]">Admin</h1>
+      <h1 className="font-serif text-4xl">Admin</h1>
       <AdminNav current="/admin/calendar" />
       <Suspense fallback={<p className={`mt-2 ${mutedText}`}>Loading...</p>}>
         <CalendarContent {...props} />

@@ -81,7 +81,7 @@ async function ServicesContent() {
 export default function AdminServicesPage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <h1 className="text-4xl font-bold tracking-[-0.03em]">Admin</h1>
+      <h1 className="font-serif text-4xl">Admin</h1>
       <AdminNav current="/admin/services" />
       <Suspense fallback={<p className={mutedText}>Loading...</p>}>
         <ServicesContent />
