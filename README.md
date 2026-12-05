@@ -11,13 +11,13 @@ Online booking for small businesses. Customers pick a time and book it, the busi
 </p>
 
 <p>
-  <img src="docs/booking.png" alt="A customer's booking page with their bookings and a week of free times, one column per day" width="49%" />
+  <img src="docs/booking.png" alt="A customer's booking page: their bookings, a list of services to choose from, and a week of days with the free times of the chosen day" width="49%" />
   <img src="docs/calendar.png" alt="The admin's week calendar with booked and free times" width="49%" />
 </p>
 
 ## What it does
 
-Customers sign up, see free times per service, book with an optional message and cancel their own bookings. Admins add services and times, see who booked what, and get a week calendar that turns into plain lists on a phone. There's a light and a dark theme, and everything works with a keyboard and a screen reader.
+Customers sign up and book in three steps, the way booking sites work: choose a service, pick a day and a time, and confirm with an optional message. They can cancel their own bookings from the same page. Admins add services and times, see who booked what, and get a week calendar that turns into plain lists on a phone. There's a light and a dark theme, and everything works with a keyboard and a screen reader.
 
 Next.js 16 (Server Components and Server Actions), TypeScript, PostgreSQL with Prisma, Better Auth, Zod and Tailwind. Tested with Vitest, Playwright and axe-core, deployed on Vercel with a Neon database.
 

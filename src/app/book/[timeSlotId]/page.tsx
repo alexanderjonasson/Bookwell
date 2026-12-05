@@ -56,6 +56,25 @@ async function BookingContent({
   const { service } = timeSlot;
 
   return (
+    <>
+      <ol aria-label="Booking steps" className="mb-5 flex items-center gap-2 text-sm">
+        {["Service", "Time", "Confirm"].map((step, i) => (
+          <li key={step} className="flex items-center gap-2">
+            {i > 0 && <span aria-hidden="true" className="h-px w-6 bg-line-strong" />}
+            <span
+              aria-hidden="true"
+              className={`grid size-6 place-items-center rounded-full text-xs font-semibold ${
+                i < 2 ? "bg-brand-soft text-brand-ink" : "bg-brand text-on-brand"
+              }`}>
+              {i < 2 ? "✓" : i + 1}
+            </span>
+            <span className={i < 2 ? mutedText : "font-semibold"} aria-current={i === 2 ? "step" : undefined}>
+              {step}
+              {i < 2 && <span className="sr-only">, done</span>}
+            </span>
+          </li>
+        ))}
+      </ol>
     <div className={`rise ${card}`}>
       <p className={`text-sm font-medium ${mutedText}`}>Confirm your booking</p>
       <h1 className="font-serif mt-1 text-2xl">{service.name}</h1>
@@ -85,6 +104,7 @@ async function BookingContent({
         <ConfirmBookingForm timeSlotId={timeSlot.id} />
       </div>
     </div>
+    </>
   );
 }
 
