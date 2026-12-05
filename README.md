@@ -64,3 +64,7 @@ npm run test:e2e                  # end-to-end and accessibility tests
 ## What I'd add next
 
 Booking confirmations by email.
+
+## Credits
+
+The photo on the start page is by [Vitaly Gariev](https://unsplash.com/photos/two-women-talking-in-a-therapy-session-rG5elqddGzo) on Unsplash, used under the Unsplash License.

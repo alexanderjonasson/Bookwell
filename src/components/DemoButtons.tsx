@@ -9,7 +9,7 @@ export function DemoButtons() {
 
   return (
     <div>
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-3 lg:justify-start">
         <form action={formAction}>
           <input type="hidden" name="account" value="customer" />
           <button type="submit" disabled={pending} className={button("primary", "lg")}>
