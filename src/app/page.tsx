@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { DemoButtons } from "@/components/DemoButtons";
 import { NextFreeTimes, NextFreeTimesFallback } from "@/components/NextFreeTimes";
@@ -46,7 +47,7 @@ function CallToAction() {
   // On the live demo visitors sign in with one click; elsewhere they sign up
   return isDemoMode() ?
       <DemoButtons />
-    : <div className="flex flex-wrap justify-center gap-3">
+    : <div className="flex flex-wrap justify-center gap-3 lg:justify-start">
         <Link href="/book" className={button("primary", "lg")}>
           Book a time
         </Link>
@@ -72,20 +73,53 @@ function List({ items }: { items: string[] }) {
 export default function LandingPage() {
   return (
     <main>
-      {/* A plum band with the pitch, and the real free times overlapping its
-          lower edge, so the first thing a visitor sees is something to book */}
-      <div className="border-b border-line bg-brand-soft">
-        <div className="mx-auto w-full max-w-3xl px-4 pt-16 pb-36 text-center sm:px-6 lg:pt-24 lg:pb-40">
-          <h1 style={stagger(0)} className="rise font-serif mx-auto max-w-[16ch] text-5xl leading-[1.05] text-balance sm:text-6xl lg:text-7xl">
-            Booking for small businesses
-          </h1>
-          <p style={stagger(1)} className={`rise mx-auto mt-6 max-w-[48ch] text-lg text-pretty ${mutedText}`}>
-            Customers pick a free time and book it in seconds, and can cancel
-            whenever they like. You decide which services and times there are,
-            and see every booking.
-          </p>
-          <div style={stagger(2)} className="rise mt-8">
-            <CallToAction />
+      {/* A plum band with the pitch beside a photo of the kind of meeting
+          people book, and the real free times overlapping its lower edge */}
+      <div className="overflow-hidden border-b border-line bg-brand-soft">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pt-14 pb-36 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:pt-20 lg:pb-40">
+          <div className="text-center lg:text-left">
+            <h1 style={stagger(0)} className="rise font-serif mx-auto max-w-[16ch] text-5xl leading-[1.05] text-balance sm:text-6xl lg:mx-0 lg:text-7xl">
+              Booking for small businesses
+            </h1>
+            <p style={stagger(1)} className={`rise mx-auto mt-6 max-w-[46ch] text-lg text-pretty lg:mx-0 ${mutedText}`}>
+              Customers pick a free time and book it in seconds, and can
+              cancel whenever they like. You decide which services and times
+              there are, and see every booking.
+            </p>
+            <div style={stagger(2)} className="rise mt-8">
+              <CallToAction />
+            </div>
+          </div>
+
+          <div style={stagger(2)} className="rise relative mx-auto w-full max-w-xl max-lg:hidden">
+            <Image
+              src="/hero.jpg"
+              alt="An advisor with a notepad listening to a client in a bright room"
+              width={1400}
+              height={788}
+              priority
+              sizes="(min-width: 1024px) 560px, 100vw"
+              className="aspect-[5/4] w-full rounded-2xl object-cover shadow-[0_30px_60px_-30px_rgb(43_16_41/0.5)]"
+            />
+            {/* Two small cards from the app itself, floating on the photo */}
+            <div aria-hidden="true" className="float absolute -left-8 bottom-10 flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-lg">
+              <svg viewBox="0 0 24 24" className="confirm-tick size-8 shrink-0 text-success" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="m7.5 12.5 3 3 6-6.5" pathLength={1} />
+              </svg>
+              <span className="text-sm leading-tight">
+                <span className="block font-semibold">Booking confirmed</span>
+                <span className="text-muted">Consultation, 45 min</span>
+              </span>
+            </div>
+            <div aria-hidden="true" style={{ animationDelay: "-3s" }} className="float absolute -right-6 top-8 rounded-xl border border-line bg-surface p-3 shadow-lg">
+              <span className="block text-xs font-semibold text-muted">Free times today</span>
+              <span className="mt-2 flex gap-1.5 text-sm font-semibold tabular-nums">
+                <span className="rounded-md bg-brand-soft px-2 py-1 text-brand-ink line-through decoration-brand-ink/50">10:00</span>
+                <span className="rounded-md bg-brand px-2 py-1 text-on-brand">13:00</span>
+                <span className="rounded-md bg-brand-soft px-2 py-1 text-brand-ink">15:30</span>
+              </span>
+            </div>
           </div>
         </div>
       </div>
