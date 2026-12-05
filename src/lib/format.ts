@@ -31,6 +31,11 @@ export function formatDayHeading(moment: Date) {
   return dayHeadingFormat.format(moment);
 }
 
+// For example "09:00", the start of a time in a list of one day's times
+export function formatTime(moment: Date) {
+  return timeFormat.format(moment);
+}
+
 // For example "09:00–10:00", when the day is already shown above
 export function formatTimeRange(startsAt: Date, endsAt: Date) {
   return `${timeFormat.format(startsAt)}–${timeFormat.format(endsAt)}`;

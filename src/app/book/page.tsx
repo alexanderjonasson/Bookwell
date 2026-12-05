@@ -4,14 +4,18 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { getSession } from "@/lib/dal";
 import { prisma } from "@/lib/prisma";
-import { formatTimeRange, formatTimeSlot } from "@/lib/format";
+import { formatTime, formatTimeSlot } from "@/lib/format";
 import { formatDuration } from "@/lib/services";
 import { addDays, startOfWeek, stockholmDay, weekDays, weekFromParam, weekNumber } from "@/lib/calendar";
 import { findFreeTimes } from "@/lib/free-times";
-import { button, buttonDanger, card, focusRing, link, meta, mutedText, stagger } from "@/lib/ui";
+import { TIME_ZONE } from "@/lib/time-zone";
+import { buttonDanger, card, focusRing, link, mutedText, stagger } from "@/lib/ui";
 import { cancelBooking } from "../booking-actions";
 
 export const metadata: Metadata = { title: "Book a time" };
+
+const monthLabel = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, month: "short" });
+const dayNumber = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, day: "numeric" });
 
 async function MyBookings() {
   // The list depends on the current time, so it is rendered on every request
@@ -37,14 +41,25 @@ async function MyBookings() {
         <p className={`mt-2 ${mutedText}`}>You have no upcoming bookings.</p>
       : <ul className="mt-3 divide-y divide-line">
           {bookings.map((booking) => {
-            const { service } = booking.timeSlot;
-            const time = formatTimeSlot(booking.timeSlot.startsAt, booking.timeSlot.endsAt);
+            const { service, startsAt, endsAt } = booking.timeSlot;
+            const time = formatTimeSlot(startsAt, endsAt);
             return (
               <li key={booking.id} className="flex items-center justify-between gap-4 py-3.5">
-                <div className="min-w-0">
-                  <p className="font-semibold tabular-nums">{time}</p>
-                  <p className={mutedText}>{service.name}</p>
-                  {booking.note && <p className={`mt-1 text-sm ${mutedText}`}>Your message: {booking.note}</p>}
+                <div className="flex min-w-0 items-center gap-4">
+                  {/* A small calendar leaf, the way booking confirmations show a date */}
+                  <span
+                    aria-hidden="true"
+                    className="grid w-12 shrink-0 overflow-hidden rounded-md border border-line text-center leading-none">
+                    <span className="bg-brand py-1 text-[0.65rem] font-semibold uppercase text-on-brand">
+                      {monthLabel.format(startsAt)}
+                    </span>
+                    <span className="py-1.5 font-serif text-xl">{dayNumber.format(startsAt)}</span>
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-semibold tabular-nums">{time}</p>
+                    <p className={mutedText}>{service.name}</p>
+                    {booking.note && <p className={`mt-1 text-sm ${mutedText}`}>Your message: {booking.note}</p>}
+                  </div>
                 </div>
                 <form action={cancelBooking}>
                   <input type="hidden" name="id" value={booking.id} />
@@ -63,32 +78,46 @@ async function MyBookings() {
 
 // Days are "YYYY-MM-DD" strings; noon UTC is the same calendar day everywhere
 const noon = (day: string) => new Date(`${day}T12:00:00Z`);
-const weekdayLabel = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC",
-  weekday: "short",
-});
-const dateLabel = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC",
-  day: "numeric",
-  month: "short",
-});
-const fullDayLabel = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC",
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-});
-const rangeLabel = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC",
-  day: "numeric",
-  month: "short",
-});
+const utc = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...options });
+const weekdayLabel = utc({ weekday: "short" });
+const dayOfMonth = utc({ day: "numeric" });
+const fullDayLabel = utc({ weekday: "long", day: "numeric", month: "long" });
+const rangeLabel = utc({ day: "numeric", month: "short" });
+
+// The choices live in the address, so every step is a plain link that
+// works without JavaScript and can be shared or reloaded
+function bookHref(params: { service?: number; week?: string; day?: string }) {
+  const query = new URLSearchParams();
+  if (params.service) query.set("service", String(params.service));
+  if (params.week) query.set("week", params.week);
+  if (params.day) query.set("day", params.day);
+  const search = query.toString();
+  return `/book${search ? `?${search}` : ""}#times`;
+}
+
+function StepNumber({ n }: { n: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="grid size-7 shrink-0 place-items-center rounded-full bg-brand font-sans text-sm font-semibold text-on-brand">
+      {n}
+    </span>
+  );
+}
+
+function Chevron({ d }: { d: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth={2}>
+      <path d={d} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 async function BookingSections({ searchParams }: { searchParams: PageProps<"/book">["searchParams"] }) {
   await connection();
   const session = await getSession();
 
-  const [services, timeSlots, { week }] = await Promise.all([
+  const [services, allTimes, params] = await Promise.all([
     prisma.service.findMany({
       where: { isActive: true },
       orderBy: { name: "asc" },
@@ -97,132 +126,195 @@ async function BookingSections({ searchParams }: { searchParams: PageProps<"/boo
     searchParams,
   ]);
 
+  const service = services.find((s) => s.id === Number(params.service));
+  const timeSlots = service ? allTimes.filter((slot) => slot.serviceId === service.id) : allTimes;
+
   // Without a chosen week, open on the week of the next free time, so the
   // first thing a customer sees is something they can book
   const today = stockholmDay(new Date());
   const thisWeek = startOfWeek(today);
   const monday =
-    week ? weekFromParam(week, today)
+    params.week ? weekFromParam(params.week, today)
     : timeSlots.length > 0 ? startOfWeek(stockholmDay(timeSlots[0].startsAt))
     : thisWeek;
   const days = weekDays(monday);
-  const weekTimes = timeSlots.filter((slot) => days.includes(stockholmDay(slot.startsAt)));
+  const timesByDay = days.map((day) => timeSlots.filter((slot) => stockholmDay(slot.startsAt) === day));
   const hasLater = timeSlots.some((slot) => stockholmDay(slot.startsAt) > days[6]);
+  const selectedDay =
+    typeof params.day === "string" && days.includes(params.day) ?
+      params.day
+    : days.find((_, i) => timesByDay[i].length > 0);
+  const dayTimes = selectedDay ? timesByDay[days.indexOf(selectedDay)] : [];
+
+  const weekLink = `rounded-md border border-line-strong bg-surface p-2 text-ink transition-colors hover:border-ink ${focusRing}`;
 
   return (
-    <>
+    <div className="grid gap-10 lg:grid-cols-[20rem_1fr] lg:gap-12">
+      <section aria-labelledby="choose-service">
+        <h2 id="choose-service" className="flex items-center gap-3 font-serif text-2xl">
+          <StepNumber n={1} />
+          Choose a service
+        </h2>
+        <ul className="mt-5 space-y-2">
+          {[undefined, ...services].map((option, i) => {
+            const selected = option?.id === service?.id;
+            const count = option ? allTimes.filter((slot) => slot.serviceId === option.id).length : allTimes.length;
+            return (
+              <li key={option?.id ?? "any"} style={stagger(i)} className="rise">
+                <Link
+                  href={bookHref({ service: option?.id })}
+                  aria-current={selected ? "true" : undefined}
+                  className={`block rounded-lg border px-4 py-3 transition-[border-color,background-color,box-shadow] duration-200 ${
+                    selected ?
+                      "border-brand bg-brand-soft shadow-[inset_3px_0_0_var(--brand)]"
+                    : "border-line bg-surface hover:border-line-strong"
+                  } ${focusRing}`}>
+                  <span className="flex items-baseline justify-between gap-3">
+                    <span className="font-semibold">{option?.name ?? "Any service"}</span>
+                    {option && (
+                      <span className="shrink-0 text-sm tabular-nums text-muted">
+                        {formatDuration(option.durationMinutes)}
+                      </span>
+                    )}
+                  </span>
+                  {option?.description && <span className={`mt-1 block text-sm max-sm:hidden ${mutedText}`}>{option.description}</span>}
+                  <span className={`mt-1 block text-sm ${count === 0 ? mutedText : "text-brand-ink"}`}>
+                    {count === 0 ? "No free times right now" : `${count} free ${count === 1 ? "time" : "times"}`}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
       <section aria-labelledby="available-times" id="times" className="scroll-mt-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 id="available-times" className="font-serif text-3xl">
-              Free times
-            </h2>
-            <p className={`mt-1 ${mutedText}`}>
-              Week {weekNumber(monday)}, {rangeLabel.formatRange(noon(monday), noon(days[6]))}. All times are in Swedish
-              time.
-              {!session && (
-                <>
-                  {" "}
-                  <Link href="/sign-in" className={link}>
-                    Sign in
-                  </Link>{" "}
-                  to book one.
-                </>
-              )}
+        <h2 id="available-times" className="flex items-center gap-3 font-serif text-2xl">
+          <StepNumber n={2} />
+          Free times
+        </h2>
+        <p className={`mt-2 ${mutedText}`}>
+          {service ? `${service.name}, ${formatDuration(service.durationMinutes)}. ` : ""}All times are in Swedish
+          time.
+          {!session && (
+            <>
+              {" "}
+              <Link href="/sign-in" className={link}>
+                Sign in
+              </Link>{" "}
+              to book one.
+            </>
+          )}
+        </p>
+
+        <div className="mt-5 rounded-xl border border-line bg-surface p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-semibold">
+              Week {weekNumber(monday)}{" "}
+              <span className={`font-normal ${mutedText}`}>{rangeLabel.formatRange(noon(monday), noon(days[6]))}</span>
             </p>
+            <div role="group" aria-label="Weeks" className="flex gap-2">
+              {monday > thisWeek && (
+                <Link
+                  href={bookHref({ service: service?.id, week: addDays(monday, -7) })}
+                  aria-label="Previous week"
+                  className={weekLink}>
+                  <Chevron d="m12 5-5 5 5 5" />
+                </Link>
+              )}
+              {(hasLater || monday < thisWeek) && (
+                <Link
+                  href={bookHref({ service: service?.id, week: addDays(monday, 7) })}
+                  aria-label="Next week"
+                  className={weekLink}>
+                  <Chevron d="m8 5 5 5-5 5" />
+                </Link>
+              )}
+            </div>
           </div>
-          <div role="group" aria-label="Weeks" className="flex gap-2">
-            {monday > thisWeek && (
-              <Link href={`/book?week=${addDays(monday, -7)}#times`} className={button("secondary", "sm")}>
-                Previous week
-              </Link>
-            )}
-            {(hasLater || monday < thisWeek) && (
-              <Link href={`/book?week=${addDays(monday, 7)}#times`} className={button("secondary", "sm")}>
-                Next week
-              </Link>
-            )}
+
+          {/* One button per day, like the date strip in a booking app. Days
+              without free times are shown but can't be picked. */}
+          <div role="group" aria-label="Days" className="mt-4 grid grid-cols-7 gap-1.5 sm:gap-2">
+            {days.map((day, i) => {
+              const count = timesByDay[i].length;
+              const selected = day === selectedDay;
+              const face = (
+                <>
+                  <span className="block text-xs font-medium uppercase">{weekdayLabel.format(noon(day))}</span>
+                  <span className="mt-0.5 block font-serif text-xl leading-tight sm:text-2xl">
+                    {dayOfMonth.format(noon(day))}
+                  </span>
+                  {/* Up to four dots hint at how many times the day has */}
+                  <span aria-hidden="true" className="mt-1 flex h-1.5 justify-center gap-0.5">
+                    {Array.from({ length: Math.min(count, 4) }, (_, dot) => (
+                      <span key={dot} className={`size-1 rounded-full ${selected ? "bg-on-brand" : "bg-brand"}`} />
+                    ))}
+                  </span>
+                </>
+              );
+              const base = "rounded-lg px-1 py-2 text-center tabular-nums";
+              return count === 0 ?
+                  <span key={day} className={`${base} text-muted`}>
+                    <span className="sr-only">{fullDayLabel.format(noon(day))}, no free times</span>
+                    <span aria-hidden="true">{face}</span>
+                  </span>
+                : <Link
+                    key={day}
+                    href={bookHref({ service: service?.id, week: monday, day })}
+                    aria-current={selected ? "date" : undefined}
+                    className={`${base} transition-[background-color,color] duration-200 ${
+                      selected ? "bg-brand text-on-brand" : "bg-brand-soft text-ink hover:bg-surface-2"
+                    } ${focusRing}`}>
+                    <span className="sr-only">
+                      {fullDayLabel.format(noon(day))}
+                      {day === today ? ", today" : ""}, {count} free {count === 1 ? "time" : "times"}
+                    </span>
+                    <span aria-hidden="true">{face}</span>
+                  </Link>;
+            })}
+          </div>
+
+          <div className="mt-5 border-t border-line pt-5">
+            {timeSlots.length === 0 ?
+              <p className={mutedText}>There are no free times right now.</p>
+            : !selectedDay ?
+              <p className={mutedText}>No free times this week.</p>
+            : <>
+                <h3 className="font-semibold">{fullDayLabel.format(noon(selectedDay))}</h3>
+                <ul key={selectedDay} className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+                  {dayTimes.map((slot, i) => (
+                    <li key={slot.id} style={stagger(i)} className="rise">
+                      <Link
+                        href={session ? `/book/${slot.id}` : "/sign-in"}
+                        className={`group block rounded-lg border border-line-strong bg-surface px-3.5 py-2.5 transition-[background-color,border-color,color,translate] duration-200 hover:-translate-y-0.5 hover:border-brand hover:bg-brand hover:text-on-brand ${focusRing}`}>
+                        {/* The hidden words make the name read "Book 09:00–09:45
+                            Consultation, Monday 7 December" for screen readers */}
+                        <span className="sr-only">{session ? "Book" : "Sign in to book"} </span>
+                        <span className="block text-lg font-semibold tabular-nums">
+                          {formatTime(slot.startsAt)}
+                          <span className="sr-only">–{formatTime(slot.endsAt)}</span>
+                        </span>{" "}
+                        <span className="block truncate text-sm text-muted group-hover:text-on-brand">
+                          {slot.service.name}
+                          <span aria-hidden="true">, {formatDuration(slot.service.durationMinutes)}</span>
+                        </span>
+                        <span className="sr-only">, {fullDayLabel.format(noon(selectedDay))}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            }
           </div>
         </div>
 
-        {timeSlots.length === 0 ?
-          <p className={`mt-6 ${mutedText}`}>There are no free times right now.</p>
-        : weekTimes.length === 0 ?
-          <p className={`mt-6 ${mutedText}`}>No free times this week.</p>
-        : <div className="mt-6 grid border-t-2 border-ink md:grid-cols-7">
-            {days.map((day, dayIndex) => {
-              const dayTimes = weekTimes.filter((slot) => stockholmDay(slot.startsAt) === day);
-              const isToday = day === today;
-              return (
-                <section
-                  key={day}
-                  aria-labelledby={`day-${day}`}
-                  style={stagger(dayIndex)}
-                  className={`rise border-b border-line py-3 md:border-b-0 md:border-l md:px-2 md:first:border-l-0 md:first:pl-0 ${
-                    dayTimes.length === 0 ? "max-md:hidden" : ""
-                  }`}>
-                  <h3 id={`day-${day}`} className="flex items-baseline gap-2 md:block">
-                    <span aria-hidden="true" className={`font-semibold ${isToday ? "text-brand-ink" : ""}`}>
-                      {weekdayLabel.format(noon(day))}
-                    </span>{" "}
-                    <span aria-hidden="true" className={`text-sm ${mutedText}`}>
-                      {isToday ? "Today" : dateLabel.format(noon(day))}
-                    </span>
-                    <span className="sr-only">{fullDayLabel.format(noon(day))}</span>
-                  </h3>
-                  {dayTimes.length === 0 ?
-                    <p className="sr-only">No free times</p>
-                  : <ul className="mt-3 grid gap-2 sm:grid-cols-2 md:grid-cols-1">
-                      {dayTimes.map((slot) => {
-                        return (
-                          <li key={slot.id}>
-                            <Link
-                              href={session ? `/book/${slot.id}` : "/sign-in"}
-                              className={`block rounded-md border border-brand/25 bg-brand-soft px-3 py-2 transition-[background-color,border-color,translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-brand hover:bg-surface hover:shadow-[0_8px_20px_-12px_rgb(43_16_41/0.4)] ${focusRing}`}>
-                              {/* The hidden words make the name read "Book 09:00–09:45
-                                  Consultation, Monday 7 December" for screen readers */}
-                              <span className="sr-only">{session ? "Book" : "Sign in to book"} </span>
-                              <span className="block font-semibold text-brand-ink tabular-nums">
-                                {formatTimeRange(slot.startsAt, slot.endsAt)}
-                              </span>{" "}
-                              <span className="block truncate text-sm">{slot.service.name}</span>
-                              <span className="sr-only">, {fullDayLabel.format(noon(day))}</span>
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  }
-                </section>
-              );
-            })}
-          </div>
-        }
+        <p className={`mt-4 flex items-center gap-3 text-sm ${mutedText}`}>
+          <StepNumber n={3} />
+          Pick a time to confirm it. You can leave a message, and cancel later from this page.
+        </p>
       </section>
-
-      {services.length > 0 && (
-        <section aria-labelledby="our-services">
-          <h2 id="our-services" className="font-serif text-3xl">
-            Services
-          </h2>
-          <ul className="mt-4 grid gap-x-10 border-t-2 border-ink sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((service) => {
-              const count = timeSlots.filter((slot) => slot.serviceId === service.id).length;
-              return (
-                <li key={service.id} className="border-b border-line py-4">
-                  <h3 className="font-semibold">{service.name}</h3>
-                  <p className={meta}>
-                    {formatDuration(service.durationMinutes)},{" "}
-                    {count === 0 ? "no free times right now" : `${count} free ${count === 1 ? "time" : "times"}`}
-                  </p>
-                  {service.description && <p className={`mt-1.5 text-sm ${mutedText}`}>{service.description}</p>}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-    </>
+    </div>
   );
 }
 
@@ -247,7 +339,7 @@ export default function BookPage({ searchParams }: PageProps<"/book">) {
     <main className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
       <h1 className="rise font-serif text-5xl sm:text-6xl">Book a time</h1>
       <p style={stagger(1)} className={`rise mt-3 max-w-[52ch] text-lg ${mutedText}`}>
-        Pick a free time below. It&apos;s confirmed straight away, and you can cancel it here whenever you like.
+        Choose a service, then a day and a time. It&apos;s confirmed straight away.
       </p>
       <div className="mt-10 space-y-12">
         <Suspense fallback={<p className={mutedText}>Loading times...</p>}>
