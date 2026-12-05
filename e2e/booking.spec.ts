@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { expect, test } from "@playwright/test";
 import {
   createService,
@@ -37,6 +38,15 @@ test("a customer can book a time with a message and cancel it", async ({
   await expect(myBookings.getByRole("listitem")).toHaveCount(1);
   await expect(myBookings).toContainText("I want to talk about my website");
   await expect(available).toContainText("There are no free times");
+
+  // The booking can be added to a calendar as an .ics file
+  const downloading = page.waitForEvent("download");
+  await myBookings.getByRole("link", { name: /^Add to calendar: Consultation/ }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toMatch(/^booking-\d+\.ics$/);
+  const ics = fs.readFileSync((await download.path())!, "utf8");
+  expect(ics).toContain("SUMMARY:Consultation");
+  expect(ics).toContain("I want to talk about my website");
 
   await myBookings.getByRole("button", { name: /^Cancel Consultation/ }).click();
 

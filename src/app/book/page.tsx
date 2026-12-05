@@ -9,7 +9,7 @@ import { formatDuration } from "@/lib/services";
 import { addDays, startOfWeek, stockholmDay, weekDays, weekFromParam, weekNumber } from "@/lib/calendar";
 import { findFreeTimes } from "@/lib/free-times";
 import { TIME_ZONE } from "@/lib/time-zone";
-import { buttonDanger, card, focusRing, link, mutedText, stagger } from "@/lib/ui";
+import { buttonDanger, buttonGhost, card, focusRing, link, mutedText, stagger } from "@/lib/ui";
 import { cancelBooking } from "../booking-actions";
 
 export const metadata: Metadata = { title: "Book a time" };
@@ -61,12 +61,22 @@ async function MyBookings() {
                     {booking.note && <p className={`mt-1 text-sm ${mutedText}`}>Your message: {booking.note}</p>}
                   </div>
                 </div>
-                <form action={cancelBooking}>
-                  <input type="hidden" name="id" value={booking.id} />
-                  <button type="submit" aria-label={`Cancel ${service.name} ${time}`} className={buttonDanger}>
-                    Cancel
-                  </button>
-                </form>
+                <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                  {/* A plain link: the browser downloads the .ics file */}
+                  <a
+                    href={`/book/calendar/${booking.id}`}
+                    download
+                    aria-label={`Add to calendar: ${service.name} ${time}`}
+                    className={buttonGhost}>
+                    Add to calendar
+                  </a>
+                  <form action={cancelBooking}>
+                    <input type="hidden" name="id" value={booking.id} />
+                    <button type="submit" aria-label={`Cancel ${service.name} ${time}`} className={buttonDanger}>
+                      Cancel
+                    </button>
+                  </form>
+                </div>
               </li>
             );
           })}
@@ -289,7 +299,7 @@ async function BookingSections({ searchParams }: { searchParams: PageProps<"/boo
                         href={session ? `/book/${slot.id}` : "/sign-in"}
                         className={`group block rounded-lg border border-line-strong bg-surface px-3.5 py-2.5 transition-[background-color,border-color,color,translate] duration-200 hover:-translate-y-0.5 hover:border-brand hover:bg-brand hover:text-on-brand ${focusRing}`}>
                         {/* The hidden words make the name read "Book 09:00–09:45
-                            Consultation, Monday 7 December" for screen readers */}
+                            CV review, Monday 7 December" for screen readers */}
                         <span className="sr-only">{session ? "Book" : "Sign in to book"} </span>
                         <span className="block text-lg font-semibold tabular-nums">
                           {formatTime(slot.startsAt)}

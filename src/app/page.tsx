@@ -109,7 +109,7 @@ export default function LandingPage() {
               </svg>
               <span className="text-sm leading-tight">
                 <span className="block font-semibold">Booking confirmed</span>
-                <span className="text-muted">Consultation, 45 min</span>
+                <span className="text-muted">Interview practice, 60 min</span>
               </span>
             </div>
             <div aria-hidden="true" style={{ animationDelay: "-3s" }} className="float absolute -right-6 top-8 rounded-xl border border-line bg-surface p-3 shadow-lg">
@@ -117,7 +117,7 @@ export default function LandingPage() {
               <span className="mt-2 flex gap-1.5 text-sm font-semibold tabular-nums">
                 <span className="rounded-md bg-brand-soft px-2 py-1 text-brand-ink line-through decoration-brand-ink/50">10:00</span>
                 <span className="rounded-md bg-brand px-2 py-1 text-on-brand">13:00</span>
-                <span className="rounded-md bg-brand-soft px-2 py-1 text-brand-ink">15:30</span>
+                <span className="rounded-md bg-brand-soft px-2 py-1 text-brand-ink">15:00</span>
               </span>
             </div>
           </div>

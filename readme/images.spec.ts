@@ -75,14 +75,15 @@ test("README images", async ({ page, browser }) => {
   }
   await makeAdmin(ADMIN);
 
-  const consultation = await createService("Consultation", 45, "A first meeting to talk about your needs and goals");
-  const followUp = await createService("Follow-up", 30, "A shorter meeting to check how things are going");
-  const workshop = await createService("Workshop", 120, "A longer session where we work through the plan together");
+  const intro = await createService("Intro call", 20, "A short free call to see if coaching is right for you");
+  const cv = await createService("CV review", 45, "We go through your CV and LinkedIn profile line by line");
+  const interview = await createService("Interview practice", 60, "A mock interview for the job you're applying for, with feedback on every answer");
+  const plan = await createService("Career plan", 90, "Map out where you want to be in a few years and the steps to get there");
   const schedule: [string, number, number][] = [
-    ["09:00", consultation, 45],
-    ["10:00", followUp, 30],
-    ["13:00", workshop, 120],
-    ["15:30", consultation, 45],
+    ["09:00", intro, 20],
+    ["10:00", cv, 45],
+    ["13:00", interview, 60],
+    ["15:00", plan, 90],
   ];
   const days = nextWeekdays(8);
   for (const [i, day] of days.entries()) {
@@ -92,9 +93,9 @@ test("README images", async ({ page, browser }) => {
       await createTimeSlot(start, new Date(start.getTime() + minutes * 60_000), serviceId);
     }
   }
-  await bookTimeSlot(at(days[0], "09:00"), SARA, "First meeting about the new website");
+  await bookTimeSlot(at(days[0], "09:00"), SARA, "I'm switching from teaching to UX");
   await bookTimeSlot(at(days[1], "13:00"), SARA);
-  await bookTimeSlot(at(days[2], "10:00"), KIM, "I'd like to talk about my goals for next year");
+  await bookTimeSlot(at(days[2], "10:00"), KIM, "Final interview for a frontend role on Friday");
   await bookTimeSlot(at(days[3], "10:00"), SARA);
   await bookTimeSlot(at(days[5], "13:00"), KIM);
   await bookTimeSlot(at(days[6], "09:00"), SARA);

@@ -18,30 +18,36 @@ const users = [
   { name: "Jonas Berg", email: "jonas@example.com", role: "customer" },
 ];
 
+// The demo is set up as a career coach's booking site
 const services = [
   {
-    name: "Consultation",
-    description: "A first meeting to talk about your needs and goals",
+    name: "Intro call",
+    description: "A short free call to see if coaching is right for you",
+    durationMinutes: 20,
+  },
+  {
+    name: "CV review",
+    description: "We go through your CV and LinkedIn profile line by line",
     durationMinutes: 45,
   },
   {
-    name: "Follow-up",
-    description: "A shorter meeting to check how things are going",
-    durationMinutes: 30,
+    name: "Interview practice",
+    description: "A mock interview for the job you're applying for, with feedback on every answer",
+    durationMinutes: 60,
   },
   {
-    name: "Workshop",
-    description: "A longer session where we work through the plan together",
-    durationMinutes: 120,
+    name: "Career plan",
+    description: "Map out where you want to be in a few years and the steps to get there",
+    durationMinutes: 90,
   },
 ];
 
 // Each weekday gets these times, in Stockholm time
 const dailySchedule = [
-  { time: "09:00", service: "Consultation" },
-  { time: "10:00", service: "Follow-up" },
-  { time: "13:00", service: "Workshop" },
-  { time: "15:30", service: "Consultation" },
+  { time: "09:00", service: "Intro call" },
+  { time: "10:00", service: "CV review" },
+  { time: "13:00", service: "Interview practice" },
+  { time: "15:00", service: "Career plan" },
 ];
 
 // The next `count` weekdays, starting tomorrow, as "YYYY-MM-DD" in Stockholm
@@ -129,13 +135,13 @@ async function main() {
     {
       slot: 0,
       email: "sara@example.com",
-      note: "I would like to talk about a new website for my shop",
+      note: "I'm switching from teaching to UX and don't know where to start",
     },
     { slot: 2, email: "jonas@example.com", note: null },
     {
       slot: 5,
       email: "customer@example.com",
-      note: "Looking forward to it!",
+      note: "I have a final interview for a frontend role next week",
     },
   ];
   for (const booking of bookings) {

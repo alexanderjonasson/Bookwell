@@ -1,11 +1,14 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { headers } from "next/headers";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/dal";
 import { parseBooking } from "@/lib/bookings";
+import { sendBookingConfirmation } from "@/lib/email";
 
 export type BookingFormState = { error: string; note: string } | null;
 
@@ -42,9 +45,24 @@ export async function bookTimeSlot(
   }
 
   try {
-    await prisma.booking.create({
+    const booking = await prisma.booking.create({
       data: { timeSlotId, userId: session.user.id, note },
     });
+    const siteUrl = (await headers()).get("origin") ?? "";
+    // Sent after the response, so the customer never waits for the email
+    after(() =>
+      sendBookingConfirmation({
+        to: session.user,
+        booking: {
+          id: booking.id,
+          serviceName: timeSlot.service.name,
+          startsAt: timeSlot.startsAt,
+          endsAt: timeSlot.endsAt,
+          note,
+        },
+        siteUrl,
+      }),
+    );
   } catch (error) {
     // P2002 = unique constraint failed: someone else booked it first
     if (
