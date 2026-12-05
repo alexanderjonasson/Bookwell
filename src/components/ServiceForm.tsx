@@ -30,7 +30,7 @@ export function ServiceForm() {
             name="name"
             required
             maxLength={60}
-            placeholder="e.g. Consultation"
+            placeholder="e.g. CV review"
             defaultValue={values?.name}
             className={input}
           />
