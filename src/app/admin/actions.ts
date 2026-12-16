@@ -76,6 +76,8 @@ export async function deleteTimeSlot(formData: FormData) {
   const id = Number(formData.get("id"));
   if (!Number.isInteger(id)) return;
 
-  await prisma.timeSlot.deleteMany({ where: { id } });
+  // Only free times: deleting a booked one would delete the booking with it,
+  // and nobody would tell the customer. Checked here, since the page may be old.
+  await prisma.timeSlot.deleteMany({ where: { id, booking: { is: null } } });
   refresh();
 }
