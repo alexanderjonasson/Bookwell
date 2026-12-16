@@ -24,7 +24,7 @@ function utc(date: Date) {
 // Empties every table, so each test starts from scratch
 export async function resetDatabase() {
   await query(
-    `TRUNCATE "Booking", "TimeSlot", "Service", "session", "account", "verification", "user" RESTART IDENTITY CASCADE`,
+    `TRUNCATE "Booking", "TimeSlot", "Service", "session", "account", "verification", "user", "SignInFailure" RESTART IDENTITY CASCADE`,
   );
 }
 

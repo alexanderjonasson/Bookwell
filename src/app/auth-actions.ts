@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { APIError } from "better-auth/api";
 import { auth } from "@/lib/auth";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, isDemoAccount, isDemoMode } from "@/lib/demo";
+import { clearFailedSignIns, isSignInBlocked, recordFailedSignIn } from "@/lib/sign-in-limit";
 
 // The typed values are sent back on error, so the form can show them again
 // (React empties a form after its action has run)
@@ -40,6 +41,10 @@ export async function signIn(
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
 
+  if (await isSignInBlocked(email)) {
+    return { error: "Too many failed sign-ins. Try again in 15 minutes.", email };
+  }
+
   try {
     await auth.api.signInEmail({
       body: { email, password },
@@ -47,11 +52,13 @@ export async function signIn(
     });
   } catch (error) {
     if (error instanceof APIError) {
+      await recordFailedSignIn(email);
       return { error: error.message, email };
     }
     throw error;
   }
 
+  await clearFailedSignIns(email);
   redirect("/book");
 }
 
