@@ -90,15 +90,18 @@ async function AdminContent() {
                         </p>
                       )}
                     </div>
-                    <form action={deleteTimeSlot}>
-                      <input type="hidden" name="id" value={slot.id} />
-                      <button
-                        type="submit"
-                        aria-label={`Delete ${slot.service.name} ${time}`}
-                        className={buttonDanger}>
-                        Delete
-                      </button>
-                    </form>
+                    {/* Booked times can't be deleted; the customer cancels them */}
+                    {!slot.booking && (
+                      <form action={deleteTimeSlot}>
+                        <input type="hidden" name="id" value={slot.id} />
+                        <button
+                          type="submit"
+                          aria-label={`Delete ${slot.service.name} ${time}`}
+                          className={buttonDanger}>
+                          Delete
+                        </button>
+                      </form>
+                    )}
                   </li>
                 );
               })}
