@@ -1,14 +1,17 @@
 // Booking confirmations by email, sent through Resend's HTTP API.
 // Without RESEND_API_KEY and EMAIL_FROM nothing is sent, so local
 // development, the tests and the demo accounts never send real email.
+// Sign-up doesn't verify addresses, so anyone can enter someone else's: the
+// email carries no text the customer typed (name or message), or it could
+// be used to send phishing from our domain.
 import "server-only";
 
 import { createBookingIcs } from "./calendar-file";
 import { formatTimeSlot } from "./format";
 
 type Confirmation = {
-  to: { name: string; email: string };
-  booking: { id: number; serviceName: string; startsAt: Date; endsAt: Date; note: string | null };
+  to: { email: string };
+  booking: { id: number; serviceName: string; startsAt: Date; endsAt: Date };
   siteUrl: string;
 };
 
@@ -27,21 +30,18 @@ export async function sendBookingConfirmation({ to, booking, siteUrl }: Confirma
       to: [to.email],
       subject: `Booked: ${booking.serviceName}, ${time}`,
       text: [
-        `Hi ${to.name},`,
+        "Hi,",
         "",
         `You're booked for ${booking.serviceName} on ${time} (Stockholm time).`,
-        booking.note ? `Your message: ${booking.note}` : null,
         "",
         `Need to cancel? You can do it here: ${siteUrl}/book`,
         "",
         "The attached file adds the booking to your calendar.",
-      ]
-        .filter((line) => line !== null)
-        .join("\n"),
+      ].join("\n"),
       attachments: [
         {
           filename: "booking.ics",
-          content: Buffer.from(createBookingIcs(booking, siteUrl)).toString("base64"),
+          content: Buffer.from(createBookingIcs({ ...booking, note: null }, siteUrl)).toString("base64"),
         },
       ],
     }),
