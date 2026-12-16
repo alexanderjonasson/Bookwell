@@ -58,7 +58,6 @@ export async function bookTimeSlot(
           serviceName: timeSlot.service.name,
           startsAt: timeSlot.startsAt,
           endsAt: timeSlot.endsAt,
-          note,
         },
         siteUrl,
       }),
