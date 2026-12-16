@@ -33,4 +33,11 @@ describe("createBookingIcs", () => {
     // Unfolding gives back the whole message
     expect(ics.replace(/\r\n /g, "")).toContain("a".repeat(300));
   });
+
+  it("never splits an emoji when folding", () => {
+    const ics = createBookingIcs({ ...booking, note: "😀".repeat(100) }, "https://x.se");
+
+    // A lone half of a surrogate pair would be written as \uFFFD
+    expect(ics).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/);
+  });
 });

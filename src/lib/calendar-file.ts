@@ -19,9 +19,10 @@ const escapeText = (text: string) =>
 
 // Lines longer than 75 characters must be folded: continued on the next
 // line, which starts with a space.
+// The u flag keeps emoji whole.
 // shortcut: counts characters, not bytes, so a line full of å/ä/ö can pass
 // 75 bytes; calendar apps accept that, fold by bytes if one ever doesn't.
-const fold = (line: string) => line.match(/.{1,73}/g)?.join("\r\n ") ?? "";
+const fold = (line: string) => line.match(/.{1,73}/gu)?.join("\r\n ") ?? "";
 
 export function createBookingIcs(booking: CalendarBooking, siteUrl: string) {
   const lines = [
