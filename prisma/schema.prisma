@@ -52,6 +52,15 @@ model Booking {
   @@index([userId])
 }
 
+// One row per wrong password, to slow down password guessing (see sign-in-limit.ts)
+model SignInFailure {
+  id        Int      @id @default(autoincrement())
+  email     String
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
+}
+
 model User {
   id            String    @id
   name          String
