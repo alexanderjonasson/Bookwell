@@ -124,19 +124,8 @@ body {
 
   /* --i is the position in a list, for a gentle stagger */
   .rise {
-    animation: rise 640ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
-    animation-delay: calc(min(var(--i, 0), 16) * 60ms);
-  }
-
-  /* The cards on the start page photo drift a few pixels up and down */
-  @keyframes float {
-    50% {
-      translate: 0 -8px;
-    }
-  }
-
-  .float {
-    animation: float 6s ease-in-out infinite;
+    animation: rise 420ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+    animation-delay: calc(min(var(--i, 0), 16) * 40ms);
   }
 
   /* The tick in the booking confirmation draws itself after its circle */
