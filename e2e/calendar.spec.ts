@@ -71,6 +71,25 @@ test("a customer cannot open the calendar", async ({ page }) => {
   await expect(page).toHaveURL(/\/book$/);
 });
 
+test("on a phone, the calendar and the customer's bookings fit the screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setUp(page);
+  const pageWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
+
+  await page.goto(`/admin/calendar?week=${WEEK}`);
+  await expect(page.getByText("1 of 2 times booked")).toBeVisible();
+  expect(await pageWidth()).toBeLessThanOrEqual(390);
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await signIn(page, "kim@example.test");
+  await page.goto("/book");
+  const time = page.getByRole("region", { name: "Your bookings" }).getByText("09:00–09:45");
+  await expect(time).toBeVisible();
+  expect(await pageWidth()).toBeLessThanOrEqual(390);
+  // The booking's date and time stay on one line instead of one word per line
+  expect((await time.boundingBox())!.height).toBeLessThan(30);
+});
+
 for (const colorScheme of ["light", "dark"] as const) {
   test(`the calendar has no accessibility problems in ${colorScheme} mode`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
