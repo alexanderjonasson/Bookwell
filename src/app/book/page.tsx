@@ -44,7 +44,7 @@ async function MyBookings() {
             const { service, startsAt, endsAt } = booking.timeSlot;
             const time = formatTimeSlot(startsAt, endsAt);
             return (
-              <li key={booking.id} className="flex items-center justify-between gap-4 py-3.5">
+              <li key={booking.id} className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                 <div className="flex min-w-0 items-center gap-4">
                   {/* A small calendar leaf, the way booking confirmations show a date */}
                   <span
@@ -61,7 +61,8 @@ async function MyBookings() {
                     {booking.note && <p className={`mt-1 text-sm ${mutedText}`}>Your message: {booking.note}</p>}
                   </div>
                 </div>
-                <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                {/* On phones the actions go under the booking, lined up with its text */}
+                <div className="flex shrink-0 flex-wrap gap-2 max-sm:ml-16 sm:justify-end">
                   {/* A plain link: the browser downloads the .ics file */}
                   <a
                     href={`/book/calendar/${booking.id}`}

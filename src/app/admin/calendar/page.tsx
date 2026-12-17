@@ -89,9 +89,10 @@ async function CalendarContent({ searchParams }: Props) {
             : `${booked} of ${times.length} times booked.`}
           </p>
         </div>
-        <nav aria-label="Weeks" className="flex gap-2">
+        <nav aria-label="Weeks" className="flex flex-wrap gap-2">
           <Link href={`/admin/calendar?week=${addDays(monday, -7)}`} className={buttonSecondary}>
-            <span aria-hidden="true">←&nbsp;</span>Previous week
+            {/* "week" is only hidden visually on phones, so the three links fit on one line */}
+            <span aria-hidden="true">←&nbsp;</span>Previous<span className="max-sm:sr-only"> week</span>
           </Link>
           <Link
             href="/admin/calendar"
@@ -100,7 +101,7 @@ async function CalendarContent({ searchParams }: Props) {
             This week
           </Link>
           <Link href={`/admin/calendar?week=${addDays(monday, 7)}`} className={buttonSecondary}>
-            Next week<span aria-hidden="true">&nbsp;→</span>
+            Next<span className="max-sm:sr-only"> week</span><span aria-hidden="true">&nbsp;→</span>
           </Link>
         </nav>
       </div>
