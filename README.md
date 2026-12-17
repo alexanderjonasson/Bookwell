@@ -21,6 +21,15 @@ Customers sign up and book in three steps, the way booking sites work: choose a 
 
 Next.js 16 (Server Components and Server Actions), TypeScript, PostgreSQL with Prisma, Better Auth, Zod and Tailwind. Tested with Vitest, Playwright and axe-core, deployed on Vercel with a Neon database.
 
+```mermaid
+flowchart LR
+  browser["Browser"] -->|pages and Server Actions| next["Next.js on Vercel"]
+  next --> dal["Data access layer<br/>(who is signed in, which role)"]
+  dal --> db[("PostgreSQL on Neon<br/>unique booking per time,<br/>no overlapping times")]
+  next -.->|"after() the booking is saved"| resend["Resend<br/>confirmation + .ics"]
+  cron["Nightly GitHub Action"] -->|reset the demo| db
+```
+
 ## The interesting parts
 
 **Double bookings.** Checking "is this time free?" before saving isn't enough when two people press *Book* at the same moment. `Booking.timeSlotId` is unique in the database, so the database decides, and the slower request gets "Sorry, someone just booked this time" instead of a crash. An end-to-end test has two customers open the same time and checks that the second one is told.
@@ -66,7 +75,3 @@ npm run test:e2e                  # end-to-end and accessibility tests
 ## What I'd add next
 
 Reminder emails the day before, sent by a scheduled job.
-
-## Credits
-
-The photo on the start page is by [Vitaly Gariev](https://unsplash.com/photos/two-women-talking-in-a-therapy-session-rG5elqddGzo) on Unsplash, used under the Unsplash License.
