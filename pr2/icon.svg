@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The logo's ribbon bookmark in white on a plum tile, so it reads on light and dark tabs -->
+  <rect width="32" height="32" rx="7" fill="#6d2f6b"/>
+  <path d="M10 6h12v20l-6-4.5-6 4.5Z" fill="#fff"/>
+</svg>
