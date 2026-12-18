@@ -44,13 +44,20 @@ async function Services() {
       </h2>
       <ul className="mt-3 space-y-2.5">
         {services.map((service) => (
-          <li key={service.id} className="flex items-baseline gap-2">
+          <li key={service.id} data-offer={service.id} className="offer flex items-baseline gap-2">
             <span className="font-medium">{service.name}</span>
             <span aria-hidden="true" className="mb-1 flex-1 border-b-2 border-dotted border-line-strong" />
             <span className={`text-sm tabular-nums ${mutedText}`}>{formatDuration(service.durationMinutes)}</span>
           </li>
         ))}
       </ul>
+      {/* Pointing at a service fades the free times of every other service */}
+      <style>
+        {services
+          .map((s) => `.book:has([data-offer="${s.id}"]:hover) .time-row:not([data-service="${s.id}"])`)
+          .join(",")}
+        {"{opacity:.3}"}
+      </style>
     </section>
   );
 }
@@ -60,11 +67,11 @@ async function Services() {
 // real next free times. The ribbon from the logo keeps the place.
 export default function LandingPage() {
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:py-16">
-      <div className="book relative grid rounded-md border border-line bg-surface shadow-[0_30px_60px_-36px_rgb(43_16_41/0.45)] lg:grid-cols-2">
+    <main className="w-full px-4 pt-6 pb-10 sm:px-8 lg:px-12 lg:pt-10">
+      <div className="book relative grid rounded-md border border-line bg-surface shadow-[0_30px_60px_-36px_rgb(43_16_41/0.45)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
         <div className="page-left p-7 sm:p-10 lg:p-12">
           <p className="rise text-xs font-semibold tracking-[0.14em] uppercase text-brand-ink">Bookwell</p>
-          <h1 style={stagger(1)} className="rise mt-4 max-w-[15ch] font-serif text-4xl leading-[1.1] text-balance sm:text-5xl">
+          <h1 className="ink-title mt-4 max-w-[17ch] font-serif text-4xl leading-[1.1] text-balance sm:text-5xl">
             An appointment book your customers can write in
           </h1>
           <p style={stagger(1)} className={`rise mt-5 max-w-[44ch] text-pretty ${mutedText}`}>
@@ -90,7 +97,7 @@ export default function LandingPage() {
         </div>
       </div>
 
-      <p className={`mt-8 max-w-[70ch] text-sm ${mutedText}`}>
+      <p className={`mt-6 max-w-[70ch] text-sm ${mutedText}`}>
         Built with Next.js and PostgreSQL. The database itself refuses a double booking, even when two
         customers confirm the same time at once.{" "}
         <Link href="https://github.com/alexanderjonasson/Bookwell" className={link}>
