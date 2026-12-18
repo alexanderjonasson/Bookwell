@@ -140,13 +140,47 @@ body {
     animation: check 360ms 280ms ease-out both;
   }
 
-  /* Sections further down fade up as they scroll into view, in browsers
-     that can tie an animation to scrolling */
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0px entry 160px;
+  /* The start page's book: the ribbon unrolls from the top edge and
+     settles with a small swing, and the free times are written in one line after
+     another, as if in ink */
+  @keyframes ribbon {
+    0% {
+      clip-path: inset(0 0 100% 0);
     }
+    55% {
+      clip-path: inset(0);
+      transform: rotate(3deg);
+    }
+    80% {
+      transform: rotate(-1.2deg);
+    }
+  }
+
+  @keyframes ink {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+
+  .ribbon {
+    transform-origin: top center;
+    animation: ribbon 900ms 250ms cubic-bezier(0.3, 0.7, 0.3, 1) both;
+  }
+
+  .ink {
+    animation: ink 520ms cubic-bezier(0.5, 0, 0.2, 1) both;
+    animation-delay: calc(500ms + min(var(--i, 0), 12) * 90ms);
+  }
+}
+
+/* The fold between the book's two pages: a soft shadow on each side of the
+   spine, only when the pages sit side by side */
+@media (width >= 64rem) {
+  .book .page-left {
+    box-shadow: inset -28px 0 28px -28px rgb(43 16 41 / 0.14);
+  }
+
+  .book .page-right {
+    box-shadow: inset 28px 0 28px -28px rgb(43 16 41 / 0.14);
   }
 }

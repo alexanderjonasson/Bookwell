@@ -9,7 +9,7 @@ export function DemoButtons() {
 
   return (
     <div>
-      <div className="flex flex-wrap justify-center gap-3 lg:justify-start">
+      <div className="flex flex-wrap gap-3">
         <form action={formAction}>
           <input type="hidden" name="account" value="customer" />
           <button type="submit" disabled={pending} className={button("primary", "lg")}>
@@ -24,7 +24,7 @@ export function DemoButtons() {
         </form>
       </div>
       <p aria-live="polite" className="mt-3 min-h-5 text-sm text-muted">
-        {pending ? "Signing in..." : "No sign-up needed. The demo resets every night."}
+        {pending ? "Signing in..." : ""}
       </p>
       {state?.error && (
         <p role="alert" className={errorText}>

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { makeAdmin, resetDatabase } from "./db";
+import { createService, createTimeSlot, makeAdmin, resetDatabase } from "./db";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "../src/lib/demo";
 
 test.beforeEach(async () => {
@@ -10,16 +10,36 @@ test.beforeEach(async () => {
 test("the landing page explains Bookwell and leads to the booking page", async ({ page }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Booking for small businesses" }),
+    page.getByRole("heading", { level: 1, name: "An appointment book your customers can write in" }),
   ).toBeVisible();
-  await expect(page.getByRole("heading", { name: "How it's built" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "How it's built" })).toHaveAttribute(
+    "href",
+    "https://github.com/alexanderjonasson/Bookwell",
+  );
 
   await expect(page.getByRole("region", { name: "Next free times" })).toBeVisible();
   await page.getByRole("link", { name: "All times" }).click();
   await expect(page).toHaveURL("/book");
   await expect(page.getByRole("region", { name: "Free times", exact: true })).toBeVisible();
+});
 
-  // The logo leads back to the landing page
+test("the book lists the services and writes in the next free times", async ({ page }) => {
+  const serviceId = await createService("CV review", 45);
+  const startsAt = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
+  startsAt.setUTCHours(9, 0, 0, 0);
+  await createTimeSlot(startsAt, new Date(startsAt.getTime() + 45 * 60 * 1000), serviceId);
+
+  await page.goto("/");
+  const services = page.getByRole("region", { name: "On offer" });
+  await expect(services).toContainText("CV review");
+  await expect(services).toContainText("45 min");
+  await expect(
+    page.getByRole("region", { name: "Next free times" }).getByRole("link", { name: /^Book CV review/ }),
+  ).toBeVisible();
+});
+
+test("the logo leads back to the landing page", async ({ page }) => {
+  await page.goto("/book");
   await page.getByRole("link", { name: "Bookwell" }).first().click();
   await expect(page).toHaveURL("/");
 });
