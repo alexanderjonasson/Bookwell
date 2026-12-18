@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Familjen_Grotesk, Young_Serif } from "next/font/google";
+import { Alegreya_Sans, Young_Serif } from "next/font/google";
 import { DemoBanner } from "@/components/DemoBanner";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ThemeScript } from "@/components/ThemeScript";
 import "./globals.css";
 
-// Familjen Grotesk is drawn by Familjen, a studio in Stockholm
-const familjen = Familjen_Grotesk({
-  variable: "--font-familjen",
+// Alegreya Sans is a humanist face drawn for books, so it sits well
+// beside the serif headings
+const alegreya = Alegreya_Sans({
+  variable: "--font-alegreya",
+  weight: ["400", "500", "700"],
   subsets: ["latin"],
 });
 
@@ -46,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${familjen.variable} ${youngSerif.variable} h-full antialiased`}>
+      className={`${alegreya.variable} ${youngSerif.variable} h-full antialiased`}>
       <head>
         <ThemeScript />
       </head>
