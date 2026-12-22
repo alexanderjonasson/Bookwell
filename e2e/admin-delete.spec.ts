@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { bookTimeSlot, createTimeSlot, makeAdmin, resetDatabase } from "./db";
+import { bookTimeSlot, createTimeSlot, makeAdmin, resetDatabase, startBooking } from "./db";
 import { daysFromNow, signUp } from "./helpers";
 
 test.beforeEach(async () => {
@@ -34,4 +34,21 @@ test("the admin can delete free times but never a booked one", async ({ page }) 
   await expect(deleteButtons).toHaveCount(1);
   await deleteButtons.click();
   await expect(upcoming.getByRole("listitem")).toHaveCount(1);
+});
+
+test("a booking made while the admin deletes the time is kept", async ({ page }) => {
+  const startsAt = daysFromNow(1, 9);
+  await createTimeSlot(startsAt, daysFromNow(1, 10));
+  await signUp(page, "Kim Customer", "kim@example.test");
+  await page.context().clearCookies();
+  await signUp(page, "Anna Admin", "admin@example.test");
+  await makeAdmin("admin@example.test");
+  await page.goto("/admin");
+
+  const upcoming = page.getByRole("region", { name: "Upcoming times" });
+  const saveBooking = await startBooking(startsAt, "kim@example.test");
+  await upcoming.getByRole("button", { name: /^Delete / }).click();
+  await saveBooking();
+
+  await expect(upcoming).toContainText("Booked by Kim Customer");
 });

@@ -78,6 +78,11 @@ export async function deleteTimeSlot(formData: FormData) {
 
   // Only free times: deleting a booked one would delete the booking with it,
   // and nobody would tell the customer. Checked here, since the page may be old.
-  await prisma.timeSlot.deleteMany({ where: { id, booking: { is: null } } });
+  await prisma.$transaction(async (tx) => {
+    // Locks the time first. A customer booking it at this very moment is either
+    // done before the check below, or finds the time gone.
+    await tx.$queryRaw`SELECT 1 FROM "TimeSlot" WHERE "id" = ${id} FOR UPDATE`;
+    await tx.timeSlot.deleteMany({ where: { id, booking: { is: null } } });
+  });
   refresh();
 }
