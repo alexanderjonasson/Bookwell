@@ -51,12 +51,12 @@ async function Services() {
           </li>
         ))}
       </ul>
-      {/* Pointing at a service fades the free times of every other service */}
+      {/* Pointing at a service fades the free times of every other service. One
+          string: React's server rendering leaves <style> empty if it gets several. */}
       <style>
-        {services
+        {`${services
           .map((s) => `.book:has([data-offer="${s.id}"]:hover) .time-row:not([data-service="${s.id}"])`)
-          .join(",")}
-        {"{opacity:.3}"}
+          .join(",")}{opacity:.3}`}
       </style>
     </section>
   );
