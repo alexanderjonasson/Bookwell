@@ -70,6 +70,13 @@ export async function bookTimeSlot(
     ) {
       return { error: "Sorry, someone just booked this time", note: values.note };
     }
+    // P2003 = the time itself is gone: the admin just deleted it
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2003"
+    ) {
+      return { error: "This time is no longer available", note: values.note };
+    }
     throw error;
   }
 

@@ -62,12 +62,32 @@ export async function makeAdmin(email: string) {
   await query(`UPDATE "user" SET role = 'admin' WHERE email = $1`, [email]);
 }
 
+const insertBooking = `INSERT INTO "Booking" ("timeSlotId", "userId", "note")
+     SELECT t."id", u."id", $3 FROM "TimeSlot" t, "user" u
+     WHERE t."startsAt" = $1 AND u.email = $2`;
+
 // Books the time that starts at `startsAt` for the user with this email
 export async function bookTimeSlot(startsAt: Date, email: string, note: string | null = null) {
-  await query(
-    `INSERT INTO "Booking" ("timeSlotId", "userId", "note")
-     SELECT t."id", u."id", $3 FROM "TimeSlot" t, "user" u
-     WHERE t."startsAt" = $1 AND u.email = $2`,
-    [utc(startsAt), email, note],
-  );
+  await query(insertBooking, [utc(startsAt), email, note]);
+}
+
+// Starts a booking but doesn't save it yet, like a customer whose request is
+// still running. Returns a function that waits until something else in the
+// database is held up by it, and then saves it.
+export async function startBooking(startsAt: Date, email: string) {
+  const client = new Client({ connectionString: testDatabaseUrl });
+  await client.connect();
+  await client.query("BEGIN");
+  await client.query(insertBooking, [utc(startsAt), email, null]);
+  return async () => {
+    for (let tries = 0; tries < 50; tries++) {
+      const { rows } = await query(
+        `SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'`,
+      );
+      if (rows.length > 0) break;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    await client.query("COMMIT");
+    await client.end();
+  };
 }
