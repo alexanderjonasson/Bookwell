@@ -16,20 +16,23 @@ test("account-changing auth endpoints are closed, even when signed in", async ({
 
   // page.request sends the session cookie, like a signed-in visitor would.
   // The Origin header is what the app itself would send, so the request
-  // passes Better Auth's CSRF check and is stopped by the allow list instead.
+  // passes Better Auth's CSRF check. The route has no POST at all (405).
   const attempts = {
     "change-password": { currentPassword: password, newPassword: "a-new-password-123" },
     "change-email": { newEmail: "someone-else@example.test" },
     "update-user": { name: "Taken over" },
     "delete-user": { password },
     "request-password-reset": { email: "kim@example.test" },
+    // Would skip the limit on wrong passwords, which sits in the server action
+    "sign-in/email": { email: "kim@example.test", password },
+    "sign-up/email": { name: "Bot", email: "bot@example.test", password },
   };
   for (const [path, body] of Object.entries(attempts)) {
     const response = await page.request.post(`/api/auth/${path}`, {
       data: body,
       headers: { Origin: baseURL },
     });
-    expect(response.status(), path).toBe(404);
+    expect(response.status(), path).toBe(405);
   }
 
   // Nothing changed: the same name is shown and the old password still works

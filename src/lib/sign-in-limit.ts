@@ -12,19 +12,23 @@ const WINDOW_MS = 15 * 60_000;
 
 const windowStart = () => new Date(Date.now() - WINDOW_MS);
 
-export async function isSignInBlocked(email: string) {
-  const failures = await prisma.signInFailure.count({
-    where: { email: email.toLowerCase(), createdAt: { gt: windowStart() } },
-  });
-  return failures >= MAX_FAILED_SIGN_INS;
-}
-
-export async function recordFailedSignIn(email: string) {
-  await prisma.$transaction([
+// Counts the attempt as failed before the password is checked, and says whether
+// it may go on. Counting first and saving afterwards would let many guesses
+// sent at the same moment all pass. A successful sign-in clears the row again.
+export async function reserveSignInAttempt(email: string) {
+  const [, attempt] = await prisma.$transaction([
     // Rows older than the window no longer count, for anyone
     prisma.signInFailure.deleteMany({ where: { createdAt: { lte: windowStart() } } }),
     prisma.signInFailure.create({ data: { email: email.toLowerCase() } }),
   ]);
+  const attempts = await prisma.signInFailure.count({
+    where: { email: email.toLowerCase(), createdAt: { gt: windowStart() } },
+  });
+  if (attempts <= MAX_FAILED_SIGN_INS) return true;
+
+  // A refused attempt doesn't count, or trying again would extend the lock
+  await prisma.signInFailure.deleteMany({ where: { id: attempt.id } });
+  return false;
 }
 
 export async function clearFailedSignIns(email: string) {
