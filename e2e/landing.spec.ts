@@ -29,6 +29,10 @@ test("the book lists the services and writes in the next free times", async ({ p
   startsAt.setUTCHours(9, 0, 0, 0);
   await createTimeSlot(startsAt, new Date(startsAt.getTime() + 45 * 60 * 1000), serviceId);
 
+  // React reports it here if the server's HTML differs from the browser's
+  const errors: Error[] = [];
+  page.on("pageerror", (error) => errors.push(error));
+
   await page.goto("/");
   const services = page.getByRole("region", { name: "On offer" });
   await expect(services).toContainText("CV review");
@@ -36,6 +40,7 @@ test("the book lists the services and writes in the next free times", async ({ p
   await expect(
     page.getByRole("region", { name: "Next free times" }).getByRole("link", { name: /^Book CV review/ }),
   ).toBeVisible();
+  expect(errors).toEqual([]);
 });
 
 test("the logo leads back to the landing page", async ({ page }) => {
