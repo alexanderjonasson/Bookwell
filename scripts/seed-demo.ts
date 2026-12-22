@@ -9,14 +9,7 @@ import { prisma } from "../src/lib/prisma";
 import { stockholmTimeToDate } from "../src/lib/time-zone";
 import { calculateEnd } from "../src/lib/time-slots";
 
-import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "../src/lib/demo";
-
-const users = [
-  { name: "Demo Admin", email: DEMO_ACCOUNTS.admin.email, role: "admin" },
-  { name: "Demo Customer", email: DEMO_ACCOUNTS.customer.email, role: "customer" },
-  { name: "Sara Lind", email: "sara@example.com", role: "customer" },
-  { name: "Jonas Berg", email: "jonas@example.com", role: "customer" },
-];
+import { DEMO_PASSWORD, DEMO_USERS } from "../src/lib/demo";
 
 // The demo is set up as a career coach's booking site
 const services = [
@@ -91,7 +84,7 @@ async function main() {
   const password = await hashPassword(DEMO_PASSWORD);
   const userIds = new Map<string, string>();
 
-  for (const user of users) {
+  for (const user of DEMO_USERS) {
     const id = randomUUID();
     userIds.set(user.email, id);
     await prisma.user.create({
@@ -155,7 +148,7 @@ async function main() {
   }
 
   console.log(
-    `Demo data created: ${users.length} users, ${services.length} services, ${timeSlotIds.length} times, ${bookings.length} bookings.`,
+    `Demo data created: ${DEMO_USERS.length} users, ${services.length} services, ${timeSlotIds.length} times, ${bookings.length} bookings.`,
   );
 }
 

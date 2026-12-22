@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { makeAdmin, resetDatabase } from "./db";
+import { bookTimeSlot, createTimeSlot, makeAdmin, resetDatabase } from "./db";
+import { daysFromNow, signUp } from "./helpers";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "../src/lib/demo";
 
 test.beforeEach(async () => {
@@ -40,6 +41,27 @@ test("visitors sign in to the demo admin and customer with one click", async ({
   await page.getByRole("region", { name: "Try it without signing up" }).getByRole("button", { name: "Demo customer" }).click();
   await expect(page).toHaveURL(/\/book$/);
   await expect(page.getByRole("navigation", { name: "Main" })).toContainText("Demo Customer");
+});
+
+test("the demo admin sees that a visitor booked, but not who", async ({ page }) => {
+  await createDemoAccount(page, "Demo Admin", DEMO_ACCOUNTS.admin.email);
+  await makeAdmin(DEMO_ACCOUNTS.admin.email);
+  await signUp(page, "Kim Visitor", "kim@example.test");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  const startsAt = daysFromNow(1, 9);
+  await createTimeSlot(startsAt, daysFromNow(1, 10));
+  await bookTimeSlot(startsAt, "kim@example.test", "My private message");
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try as admin" }).click();
+  await expect(page.getByRole("region", { name: "Upcoming times" })).toContainText("Booked by a visitor");
+  const week = `/admin/calendar?week=${startsAt.toLocaleDateString("sv-SE")}`;
+  for (const path of ["/admin", week]) {
+    await page.goto(path);
+    await expect(page.getByText("Booked by a visitor").first()).toBeVisible();
+    // The whole HTML, so it isn't just hidden from view
+    expect(await page.content()).not.toMatch(/Kim Visitor|kim@example\.test|My private message/);
+  }
 });
 
 test("the demo sign-in explains when the demo accounts are missing", async ({

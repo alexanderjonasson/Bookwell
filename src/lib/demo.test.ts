@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isDemoAccount, isDemoMode } from "./demo";
+import { canSeeCustomer, isDemoAccount, isDemoMode } from "./demo";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -14,6 +14,21 @@ describe("isDemoMode", () => {
       vi.stubEnv("DEMO_MODE", value);
       expect(isDemoMode()).toBe(false);
     }
+  });
+});
+
+describe("canSeeCustomer", () => {
+  it("hides visitors from the shared demo admin, but not the example customers", () => {
+    vi.stubEnv("DEMO_MODE", "true");
+    expect(canSeeCustomer("admin@example.com", "visitor@gmail.com")).toBe(false);
+    expect(canSeeCustomer("admin@example.com", "sara@example.com")).toBe(true);
+    // An admin account that isn't shared sees everyone
+    expect(canSeeCustomer("owner@bookwell.test", "visitor@gmail.com")).toBe(true);
+  });
+
+  it("hides nobody outside the live demo", () => {
+    vi.stubEnv("DEMO_MODE", "false");
+    expect(canSeeCustomer("admin@example.com", "visitor@gmail.com")).toBe(true);
   });
 });
 
