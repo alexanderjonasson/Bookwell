@@ -32,6 +32,29 @@ test("after 5 wrong passwords the account can't be signed in to for a while", as
   await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
 });
 
+test("guesses sent at the same moment can't get past the limit", async ({ page }) => {
+  await signUp(page, "Kim Customer", "kim@example.test");
+  await page.context().clearCookies();
+
+  const [guess] = await Promise.all([
+    page.waitForRequest((request) => request.method() === "POST"),
+    trySignIn(page, "wrong-password"),
+  ]);
+  await expect(page.locator("form").getByRole("alert")).toBeVisible();
+
+  // The same request 15 times at once. The first guess above was one of the 5.
+  const headers = await guess.allHeaders();
+  delete headers["content-length"];
+  const answers = await Promise.all(
+    Array.from({ length: 15 }, async () => {
+      const response = await page.request.post(guess.url(), { headers, data: guess.postDataBuffer()! });
+      return response.text();
+    }),
+  );
+  expect(answers.filter((text) => text.includes("Too many failed sign-ins")).length).toBeGreaterThanOrEqual(11);
+  expect(answers.filter((text) => text.includes("Invalid email or password")).length).toBeLessThanOrEqual(4);
+});
+
 test("a successful sign-in clears earlier wrong passwords", async ({ page }) => {
   await signUp(page, "Kim Customer", "kim@example.test");
   await page.context().clearCookies();
