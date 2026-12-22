@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { requireAdmin } from "@/lib/dal";
+import { canSeeCustomer } from "@/lib/demo";
 import { prisma } from "@/lib/prisma";
 import { AdminNav } from "@/components/AdminNav";
 import {
@@ -54,7 +55,7 @@ type Props = { searchParams: Promise<{ week?: string | string[] }> };
 
 async function CalendarContent({ searchParams }: Props) {
   await connection();
-  await requireAdmin();
+  const session = await requireAdmin();
 
   const today = stockholmDay(new Date());
   const monday = weekFromParam((await searchParams).week, today);
@@ -65,7 +66,7 @@ async function CalendarContent({ searchParams }: Props) {
     where: { startsAt: { gte: from, lt: to } },
     include: {
       service: { select: { name: true, isActive: true } },
-      booking: { include: { user: { select: { name: true } } } },
+      booking: { include: { user: { select: { name: true, email: true } } } },
     },
     orderBy: { startsAt: "asc" },
   });
@@ -160,6 +161,8 @@ async function CalendarContent({ searchParams }: Props) {
                   const top = ((start - first * 60) / 60) * HOUR_PX;
                   const height = Math.max(((end - start) / 60) * HOUR_PX, 24);
                   const isPast = time.endsAt <= now;
+                  const customer =
+                    time.booking && (canSeeCustomer(session.user.email, time.booking.user.email) ? time.booking.user.name : "a visitor");
                   const range = `${clock.format(time.startsAt)}–${clock.format(time.endsAt)}`;
 
                   return (
@@ -172,7 +175,7 @@ async function CalendarContent({ searchParams }: Props) {
                       } ${isPast ? "opacity-60" : ""}`}
                       // The columns are narrow, so the full text is also a tooltip
                       title={`${range} ${time.service.name}: ${
-                        time.booking ? `booked by ${time.booking.user.name}` : "available"
+                        customer ? `booked by ${customer}` : "available"
                       }`}
                       style={{ ["--top" as string]: `${top}px`, ["--height" as string]: `${height}px` }}>
                       {/* Time and service share a line, so a 30-minute time
@@ -182,7 +185,7 @@ async function CalendarContent({ searchParams }: Props) {
                         {!time.service.isActive && " (removed)"}
                       </p>
                       <p className="truncate">
-                        {time.booking ? `Booked by ${time.booking.user.name}` : "Available"}
+                        {customer ? `Booked by ${customer}` : "Available"}
                         {isPast && <span className="sr-only"> (past)</span>}
                       </p>
                     </li>

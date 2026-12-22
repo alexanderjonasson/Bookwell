@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { requireAdmin } from "@/lib/dal";
+import { canSeeCustomer } from "@/lib/demo";
 import { prisma } from "@/lib/prisma";
 import { formatTimeSlot } from "@/lib/format";
 import { AdminNav } from "@/components/AdminNav";
@@ -69,6 +70,7 @@ async function AdminContent() {
           : <ul className="divide-y divide-line">
               {timeSlots.map((slot) => {
                 const time = formatTimeSlot(slot.startsAt, slot.endsAt);
+                const showCustomer = slot.booking && canSeeCustomer(session.user.email, slot.booking.user.email);
                 return (
                   <li
                     key={slot.id}
@@ -80,11 +82,13 @@ async function AdminContent() {
                       </p>
                       <p className={`text-sm ${mutedText}`}>{time}</p>
                       <p className={`text-sm ${mutedText}`}>
-                        {slot.booking ?
+                        {!slot.booking ?
+                          "Available"
+                        : showCustomer ?
                           `Booked by ${slot.booking.user.name} (${slot.booking.user.email})`
-                        : "Available"}
+                        : "Booked by a visitor (details hidden in the demo)"}
                       </p>
-                      {slot.booking?.note && (
+                      {showCustomer && slot.booking?.note && (
                         <p className="mt-1 text-sm">
                           Message: {slot.booking.note}
                         </p>
