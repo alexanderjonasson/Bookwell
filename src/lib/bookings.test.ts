@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { maxNoteLength, parseBooking } from "./bookings";
+import { maxNoteLength, parseBooking, pathAfterSignIn } from "./bookings";
+
+describe("pathAfterSignIn", () => {
+  it("goes back to the picked time", () => {
+    expect(pathAfterSignIn("12")).toBe("/book/12");
+  });
+
+  it("goes to the booking page for anything that is not an id", () => {
+    for (const time of [null, "", "0", "-3", "1.5", "99999999999", "//evil.example", "https://evil.example", "/admin"]) {
+      expect(pathAfterSignIn(time)).toBe("/book");
+    }
+  });
+});
 
 describe("parseBooking", () => {
   it("turns the form values into a time id and a message", () => {

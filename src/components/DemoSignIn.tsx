@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useSearchParams } from "next/navigation";
 import { signInAsDemo } from "@/app/auth-actions";
 import { button, errorText, mutedText } from "@/lib/ui";
 
@@ -20,6 +21,7 @@ const options = [
 // Shown on the sign-in page of the live demo only
 export function DemoSignIn() {
   const [state, formAction, pending] = useActionState(signInAsDemo, null);
+  const time = useSearchParams().get("time") ?? "";
 
   return (
     <section aria-labelledby="demo-heading">
@@ -32,6 +34,7 @@ export function DemoSignIn() {
         {options.map((option) => (
           <form key={option.account} action={formAction}>
             <input type="hidden" name="account" value={option.account} />
+            <input type="hidden" name="time" value={time} />
             <button
               type="submit"
               disabled={pending}

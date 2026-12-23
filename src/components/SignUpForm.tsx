@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { signUp } from "@/app/auth-actions";
 import {
   buttonPrimary,
@@ -14,9 +15,11 @@ import {
 
 export function SignUpForm() {
   const [state, formAction, pending] = useActionState(signUp, null);
+  const time = useSearchParams().get("time") ?? "";
 
   return (
     <form action={formAction} className="space-y-4">
+      <input type="hidden" name="time" value={time} />
       <label className="block">
         <span className={label}>Name</span>
         <input
@@ -69,7 +72,7 @@ export function SignUpForm() {
 
       <p className={`text-center text-sm ${mutedText}`}>
         Already have an account?{" "}
-        <Link href="/sign-in" className={link}>
+        <Link href={time ? `/sign-in?time=${encodeURIComponent(time)}` : "/sign-in"} className={link}>
           Sign in
         </Link>
       </p>
