@@ -41,6 +41,12 @@ test("visitors sign in to the demo admin and customer with one click", async ({
   await page.getByRole("region", { name: "Try it without signing up" }).getByRole("button", { name: "Demo customer" }).click();
   await expect(page).toHaveURL(/\/book$/);
   await expect(page.getByRole("navigation", { name: "Main" })).toContainText("Demo Customer");
+
+  // With a time picked before signing in, the demo customer gets back to it
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.goto("/sign-in?time=1");
+  await page.getByRole("region", { name: "Try it without signing up" }).getByRole("button", { name: "Demo customer" }).click();
+  await expect(page).toHaveURL(/\/book\/1$/);
 });
 
 test("the demo admin sees that a visitor booked, but not who", async ({ page }) => {

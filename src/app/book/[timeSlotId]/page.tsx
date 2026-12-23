@@ -17,10 +17,9 @@ async function BookingContent({
   params: PageProps<"/book/[timeSlotId]">["params"];
 }) {
   await connection();
-  await requireUser();
-
   const { timeSlotId } = await params;
   const id = Number(timeSlotId);
+  await requireUser(`/sign-in?time=${id}`);
 
   // Only a time that is still free, in the future and for an offered
   // service can be booked

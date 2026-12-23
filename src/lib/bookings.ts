@@ -2,6 +2,13 @@ import { z } from "zod";
 
 export const maxNoteLength = 500;
 
+// Where to go after signing in: the time the visitor had picked, if any. Only
+// an id is carried along, never an address, so a link can't lead elsewhere
+export function pathAfterSignIn(time: unknown): string {
+  const { data: id } = z.int32().positive().safeParse(Number(time));
+  return id ? `/book/${id}` : "/book";
+}
+
 type ParseResult =
   | { success: true; data: { timeSlotId: number; note: string | null } }
   | { success: false; error: string };

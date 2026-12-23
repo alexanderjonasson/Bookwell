@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { APIError } from "better-auth/api";
 import { auth } from "@/lib/auth";
+import { pathAfterSignIn } from "@/lib/bookings";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, isDemoAccount, isDemoMode } from "@/lib/demo";
 import { clearFailedSignIns, reserveSignInAttempt } from "@/lib/sign-in-limit";
 
@@ -31,7 +32,7 @@ export async function signUp(
     throw error;
   }
 
-  redirect("/book");
+  redirect(pathAfterSignIn(formData.get("time")));
 }
 
 export async function signIn(
@@ -58,7 +59,7 @@ export async function signIn(
   }
 
   await clearFailedSignIns(email);
-  redirect("/book");
+  redirect(pathAfterSignIn(formData.get("time")));
 }
 
 export type DemoSignInState = { error: string } | null;
@@ -86,7 +87,7 @@ export async function signInAsDemo(
     throw error;
   }
 
-  redirect(redirectTo);
+  redirect(account === "customer" ? pathAfterSignIn(formData.get("time")) : redirectTo);
 }
 
 export async function signOut() {

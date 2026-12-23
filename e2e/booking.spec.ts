@@ -10,7 +10,7 @@ import {
   removeService,
   resetDatabase,
 } from "./db";
-import { daysFromNow, signIn, signUp, toDateInputValue } from "./helpers";
+import { daysFromNow, password, signIn, signUp, toDateInputValue } from "./helpers";
 
 test.beforeEach(async () => {
   await resetDatabase();
@@ -144,7 +144,7 @@ test("a signed out visitor is sent to sign in from a booking page", async ({
 
   await page.goto("/book/1");
 
-  await expect(page).toHaveURL("/sign-in");
+  await expect(page).toHaveURL("/sign-in?time=1");
 });
 
 test("a booked time is not shown to other customers", async ({
@@ -182,7 +182,36 @@ test("a signed out visitor is asked to sign in before booking", async ({
   await page.goto("/book");
   await page.getByRole("link", { name: "Sign in to book" }).click();
 
-  await expect(page).toHaveURL("/sign-in");
+  await expect(page).toHaveURL("/sign-in?time=1");
+});
+
+test("the picked time is kept through sign-up and sign-in", async ({ page }) => {
+  await createTimeSlot(daysFromNow(1, 9), daysFromNow(1, 10));
+  await page.goto("/book");
+  await page.getByRole("link", { name: "Sign in to book" }).click();
+
+  // No account yet, so by way of the sign-up page
+  await page.getByRole("main").getByRole("link", { name: "Create one" }).click();
+  await expect(page).toHaveURL("/sign-up?time=1");
+  // Next.js keeps the sign-in page hidden in the document, with the same labels
+  const form = page.locator("form:visible", { hasText: "Create account" });
+  await form.getByLabel("Name").fill("Kim Customer");
+  await form.getByLabel("Email").fill("kim@example.test");
+  await form.getByLabel("Password").fill(password);
+  await form.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL("/book/1");
+  await expect(page.getByRole("heading", { name: "Consultation" })).toBeVisible();
+
+  // With an account, also after a wrong password
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.goto("/sign-in?time=1");
+  await page.getByLabel("Email").fill("kim@example.test");
+  await page.getByLabel("Password").fill("wrong-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL("/book/1");
 });
 
 test("an admin can add a time and customers can see it", async ({

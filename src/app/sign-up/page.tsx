@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { SignUpForm } from "@/components/SignUpForm";
 import { mutedText } from "@/lib/ui";
 
@@ -11,7 +12,10 @@ export default function SignUpPage() {
       <p className={`mt-2 mb-8 ${mutedText}`}>
         You need an account to book, so you can see and cancel your bookings.
       </p>
-      <SignUpForm />
+      {/* The picked time is in the address, which is only known on request */}
+      <Suspense fallback={<p className={mutedText}>Loading...</p>}>
+        <SignUpForm />
+      </Suspense>
     </main>
   );
 }

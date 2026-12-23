@@ -298,7 +298,7 @@ async function BookingSections({ searchParams }: { searchParams: PageProps<"/boo
                   {dayTimes.map((slot, i) => (
                     <li key={slot.id} style={stagger(i)} className="rise">
                       <Link
-                        href={session ? `/book/${slot.id}` : "/sign-in"}
+                        href={session ? `/book/${slot.id}` : `/sign-in?time=${slot.id}`}
                         className={`group block rounded-lg border border-line-strong bg-surface px-3.5 py-2.5 transition-[background-color,border-color,color,translate] duration-200 hover:-translate-y-0.5 hover:border-brand hover:bg-brand hover:text-on-brand ${focusRing}`}>
                         {/* The hidden words make the name read "Book 09:00–09:45
                             CV review, Monday 7 December" for screen readers */}
