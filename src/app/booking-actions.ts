@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/dal";
-import { parseBooking } from "@/lib/bookings";
+import { MAX_UPCOMING_BOOKINGS, parseBooking } from "@/lib/bookings";
 import { sendBookingConfirmation } from "@/lib/email";
 
 export type BookingFormState = { error: string; note: string } | null;
@@ -46,9 +46,22 @@ export async function bookTimeSlot(
 
   let bookingId: number;
   try {
-    const booking = await prisma.booking.create({
-      data: { timeSlotId, userId: session.user.id, note },
+    const booking = await prisma.$transaction(async (tx) => {
+      // Locks the customer first, so bookings sent at the same moment are
+      // counted one by one
+      await tx.$queryRaw`SELECT 1 FROM "user" WHERE "id" = ${session.user.id} FOR UPDATE`;
+      const upcoming = await tx.booking.count({
+        where: { userId: session.user.id, timeSlot: { startsAt: { gt: new Date() } } },
+      });
+      if (upcoming >= MAX_UPCOMING_BOOKINGS) return null;
+      return tx.booking.create({ data: { timeSlotId, userId: session.user.id, note } });
     });
+    if (!booking) {
+      return {
+        error: `You already have ${MAX_UPCOMING_BOOKINGS} upcoming bookings. Cancel one to book another.`,
+        note: values.note,
+      };
+    }
     bookingId = booking.id;
     const siteUrl = (await headers()).get("origin") ?? "";
     // Sent after the response, so the customer never waits for the email

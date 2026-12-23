@@ -7,6 +7,7 @@ import { auth } from "@/lib/auth";
 import { pathAfterSignIn } from "@/lib/bookings";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, isDemoAccount, isDemoMode } from "@/lib/demo";
 import { clearFailedSignIns, reserveSignInAttempt } from "@/lib/sign-in-limit";
+import { reserveSignUp } from "@/lib/sign-up-limit";
 
 // The typed values are sent back on error, so the form can show them again
 // (React empties a form after its action has run)
@@ -19,6 +20,13 @@ export async function signUp(
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+
+  if (!name || name.length > 100) {
+    return { error: "Enter a name of at most 100 characters", name, email };
+  }
+  if (!(await reserveSignUp())) {
+    return { error: "Too many new accounts from your network. Try again in an hour.", name, email };
+  }
 
   try {
     await auth.api.signUpEmail({

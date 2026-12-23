@@ -2,6 +2,9 @@ import { z } from "zod";
 
 export const maxNoteLength = 500;
 
+// So one customer can't take every free time
+export const MAX_UPCOMING_BOOKINGS = 10;
+
 // Where to go after signing in: the time the visitor had picked, if any. Only
 // an id is carried along, never an address, so a link can't lead elsewhere
 export function pathAfterSignIn(time: unknown): string {
