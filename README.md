@@ -17,7 +17,7 @@ Online booking for small businesses. Customers pick a time and book it, the busi
 
 ## What it does
 
-Customers sign up and book in three steps, the way booking sites work: choose a service, pick a day and a time, and confirm with an optional message. They can get a confirmation email with a calendar file (once an email provider is set up), add any booking to their calendar, and can cancel their own bookings from the same page. Admins add services and times, see who booked what, and get a week calendar that turns into plain lists on a phone. There's a light and a dark theme, and everything works with a keyboard and a screen reader. The live demo is set up as a career coach's booking site: intro calls, CV reviews, interview practice and career planning.
+Customers sign up and book in three steps, the way booking sites work: choose a service, pick a day and a time, and confirm with an optional message. They can get a confirmation email with a calendar file (once an email provider is set up), add any booking to their calendar, and can cancel their own bookings from the same page. Admins add services and times, see who booked what, cancel a booking with a message to the customer, and get a week calendar that turns into plain lists on a phone. There's a light and a dark theme, and everything works with a keyboard and a screen reader. The live demo is set up as a career coach's booking site: intro calls, CV reviews, interview practice and career planning.
 
 Next.js 16 (Server Components and Server Actions), TypeScript, PostgreSQL with Prisma, Better Auth, Zod and Tailwind. Tested with Vitest, Playwright and axe-core, deployed on Vercel with a Neon database.
 

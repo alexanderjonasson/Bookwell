@@ -8,8 +8,9 @@ import { prisma } from "@/lib/prisma";
 import { formatTimeSlot } from "@/lib/format";
 import { AdminNav } from "@/components/AdminNav";
 import { TimeSlotForm } from "@/components/TimeSlotForm";
-import { buttonDanger, card, link, mutedText } from "@/lib/ui";
-import { deleteTimeSlot } from "./actions";
+import { maxNoteLength } from "@/lib/bookings";
+import { buttonDanger, card, focusRing, input, label, link, mutedText } from "@/lib/ui";
+import { cancelBookedTime, deleteTimeSlot } from "./actions";
 
 export const metadata: Metadata = { title: "Admin" };
 
@@ -93,8 +94,31 @@ async function AdminContent() {
                           Message: {slot.booking.note}
                         </p>
                       )}
+                      {slot.booking && (
+                        <details className="mt-2">
+                          <summary className={`w-fit cursor-pointer rounded-sm text-sm font-semibold text-danger ${focusRing}`}>
+                            Cancel booking
+                          </summary>
+                          <form action={cancelBookedTime} className="mt-3 space-y-3">
+                            <input type="hidden" name="bookingId" value={slot.booking.id} />
+                            <label className="block">
+                              <span className={label}>Message to the customer (optional)</span>
+                              <textarea name="message" rows={2} maxLength={maxNoteLength} className={input} />
+                            </label>
+                            <p className={`text-sm ${mutedText}`}>
+                              The customer sees this under Your bookings. The time is removed.
+                            </p>
+                            <button
+                              type="submit"
+                              aria-label={`Cancel and tell the customer: ${slot.service.name} ${time}`}
+                              className={buttonDanger}>
+                              Cancel and tell the customer
+                            </button>
+                          </form>
+                        </details>
+                      )}
                     </div>
-                    {/* Booked times can't be deleted; the customer cancels them */}
+                    {/* A booked time is cancelled instead, so the customer is told */}
                     {!slot.booking && (
                       <form action={deleteTimeSlot}>
                         <input type="hidden" name="id" value={slot.id} />
