@@ -25,6 +25,7 @@ export function SignUpForm() {
         <input
           name="name"
           required
+          maxLength={100}
           defaultValue={state?.name}
           autoComplete="name"
           className={input}
