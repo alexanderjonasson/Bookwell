@@ -1,7 +1,6 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { headers } from "next/headers";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
@@ -9,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/dal";
 import { parseBooking } from "@/lib/bookings";
 import { sendBookingConfirmation } from "@/lib/email";
+import { siteUrl } from "@/lib/site-url";
 
 export type BookingFormState = { error: string; note: string } | null;
 
@@ -50,7 +50,6 @@ export async function bookTimeSlot(
       data: { timeSlotId, userId: session.user.id, note },
     });
     bookingId = booking.id;
-    const siteUrl = (await headers()).get("origin") ?? "";
     // Sent after the response, so the customer never waits for the email
     after(() =>
       sendBookingConfirmation({

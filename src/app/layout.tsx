@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ThemeScript } from "@/components/ThemeScript";
 import "./globals.css";
+import { siteUrl } from "@/lib/site-url";
 
 // Alegreya Sans is a humanist face drawn for books, so it sits well
 // beside the serif headings
@@ -22,13 +23,6 @@ const youngSerif = Young_Serif({
   weight: "400",
   subsets: ["latin"],
 });
-
-// The site's own address: BETTER_AUTH_URL, or the production domain on Vercel
-const siteUrl =
-  process.env.BETTER_AUTH_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ?
-    `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "http://localhost:3000");
 
 export const metadata: Metadata = {
   // Absolute links for the share image. Without this, Next guesses the
