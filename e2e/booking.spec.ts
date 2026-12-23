@@ -171,10 +171,13 @@ test("the picked time is kept through sign-up and sign-in", async ({ page }) => 
 
   // No account yet, so by way of the sign-up page
   await page.getByRole("main").getByRole("link", { name: "Create one" }).click();
-  await page.getByLabel("Name").fill("Kim Customer");
-  await page.getByLabel("Email").fill("kim@example.test");
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL("/sign-up?time=1");
+  // Next.js keeps the sign-in page hidden in the document, with the same labels
+  const form = page.locator("form:visible", { hasText: "Create account" });
+  await form.getByLabel("Name").fill("Kim Customer");
+  await form.getByLabel("Email").fill("kim@example.test");
+  await form.getByLabel("Password").fill(password);
+  await form.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL("/book/1");
   await expect(page.getByRole("heading", { name: "Consultation" })).toBeVisible();
 
