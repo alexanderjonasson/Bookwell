@@ -1,9 +1,12 @@
 import fs from "node:fs";
 import { expect, test } from "@playwright/test";
 import {
+  bookTimeSlot,
+  countBookings,
   createService,
   createTimeSlot,
   makeAdmin,
+  moveTimesToLastWeek,
   removeService,
   resetDatabase,
 } from "./db";
@@ -52,6 +55,24 @@ test("a customer can book a time with a message and cancel it", async ({
 
   await expect(myBookings).toContainText("You have no upcoming bookings");
   await expect(available.getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByText("Your booking is confirmed")).toHaveCount(0);
+});
+
+test("a booking that has already started can't be cancelled", async ({ page }) => {
+  const startsAt = daysFromNow(1, 9);
+  await createTimeSlot(startsAt, daysFromNow(1, 10));
+  await signUp(page, "Kim Customer", "kim@example.test");
+  await bookTimeSlot(startsAt, "kim@example.test");
+  await page.goto("/book?booked=99999999999");
+  const myBookings = page.getByRole("region", { name: "Your bookings" });
+  await expect(myBookings.getByRole("listitem")).toHaveCount(1);
+
+  // The page is still open when the time passes
+  await moveTimesToLastWeek();
+  await myBookings.getByRole("button", { name: /^Cancel Consultation/ }).click();
+
+  await expect(myBookings).toContainText("You have no upcoming bookings");
+  expect(await countBookings()).toBe(1);
 });
 
 test("the back button on the booking page does not book", async ({ page }) => {
