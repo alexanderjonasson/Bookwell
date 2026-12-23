@@ -44,10 +44,12 @@ export async function bookTimeSlot(
     return { error: "This time is no longer available", note: values.note };
   }
 
+  let bookingId: number;
   try {
     const booking = await prisma.booking.create({
       data: { timeSlotId, userId: session.user.id, note },
     });
+    bookingId = booking.id;
     const siteUrl = (await headers()).get("origin") ?? "";
     // Sent after the response, so the customer never waits for the email
     after(() =>
@@ -80,7 +82,7 @@ export async function bookTimeSlot(
     throw error;
   }
 
-  redirect("/book?booked=1");
+  redirect(`/book?booked=${bookingId}`);
 }
 
 export async function cancelBooking(formData: FormData) {
@@ -89,9 +91,10 @@ export async function cancelBooking(formData: FormData) {
   const id = Number(formData.get("id"));
   if (!Number.isInteger(id)) return;
 
-  // userId in the where clause: you can only cancel your own bookings
+  // userId in the where clause: you can only cancel your own bookings.
+  // A page left open can still show a booking that has started since
   await prisma.booking.deleteMany({
-    where: { id, userId: session.user.id },
+    where: { id, userId: session.user.id, timeSlot: { startsAt: { gt: new Date() } } },
   });
   refresh();
 }

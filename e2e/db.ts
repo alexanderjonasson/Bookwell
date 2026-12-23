@@ -71,6 +71,18 @@ export async function bookTimeSlot(startsAt: Date, email: string, note: string |
   await query(insertBooking, [utc(startsAt), email, note]);
 }
 
+// Moves every time a week back, as if the page had been open since then
+export async function moveTimesToLastWeek() {
+  await query(
+    `UPDATE "TimeSlot" SET "startsAt" = "startsAt" - interval '7 days', "endsAt" = "endsAt" - interval '7 days'`,
+  );
+}
+
+export async function countBookings(): Promise<number> {
+  const { rows } = await query(`SELECT count(*)::int AS count FROM "Booking"`);
+  return rows[0].count;
+}
+
 // Starts a booking but doesn't save it yet, like a customer whose request is
 // still running. Returns a function that waits until something else in the
 // database is held up by it, and then saves it.

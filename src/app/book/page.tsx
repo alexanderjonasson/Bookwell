@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
+import { z } from "zod";
 import { getSession } from "@/lib/dal";
 import { prisma } from "@/lib/prisma";
 import { formatTime, formatTimeSlot } from "@/lib/format";
@@ -331,8 +332,13 @@ async function BookingSections({ searchParams }: { searchParams: PageProps<"/boo
 
 // Shown after a booking, when the booking page sends the customer back here
 async function BookedMessage({ searchParams }: { searchParams: PageProps<"/book">["searchParams"] }) {
-  const { booked } = await searchParams;
-  if (booked !== "1") return null;
+  const { data: id } = z.int32().safeParse(Number((await searchParams).booked));
+  const session = await getSession();
+  if (!session || !id) return null;
+
+  // Looked up, so the message goes away when the booking is cancelled
+  const booking = await prisma.booking.findFirst({ where: { id, userId: session.user.id } });
+  if (!booking) return null;
 
   return (
     <p role="status" className="rise flex items-center gap-3 rounded-lg border border-success/30 bg-success-soft px-5 py-4 font-medium text-success">
