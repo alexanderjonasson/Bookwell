@@ -24,20 +24,39 @@ async function MyBookings() {
   const session = await getSession();
   if (!session) return null;
 
-  const bookings = await prisma.booking.findMany({
-    where: {
-      userId: session.user.id,
-      timeSlot: { startsAt: { gte: new Date() } },
-    },
-    include: { timeSlot: { include: { service: true } } },
-    orderBy: { timeSlot: { startsAt: "asc" } },
-  });
+  const [bookings, cancelledTimes] = await Promise.all([
+    prisma.booking.findMany({
+      where: {
+        userId: session.user.id,
+        timeSlot: { startsAt: { gte: new Date() } },
+      },
+      include: { timeSlot: { include: { service: true } } },
+      orderBy: { timeSlot: { startsAt: "asc" } },
+    }),
+    // Shown until the time would have started
+    prisma.cancelledTime.findMany({
+      where: { userId: session.user.id, startsAt: { gte: new Date() } },
+      orderBy: { startsAt: "asc" },
+    }),
+  ]);
 
   return (
     <section aria-labelledby="my-bookings" className={card}>
       <h2 id="my-bookings" className="font-serif text-2xl">
         Your bookings
       </h2>
+      {cancelledTimes.length > 0 && (
+        <ul className="mt-3 space-y-2">
+          {cancelledTimes.map((cancelled) => (
+            <li key={cancelled.id} className="rounded-lg border border-danger/30 bg-danger-soft px-4 py-3 text-ink">
+              <p className="font-semibold">Cancelled by us: {cancelled.serviceName}</p>
+              <p className="tabular-nums">{formatTimeSlot(cancelled.startsAt, cancelled.endsAt)}</p>
+              {cancelled.message && <p className="mt-1">{cancelled.message}</p>}
+              <p className="mt-1 text-sm">If you added it to your calendar, remove it there too.</p>
+            </li>
+          ))}
+        </ul>
+      )}
       {bookings.length === 0 ?
         <p className={`mt-2 ${mutedText}`}>You have no upcoming bookings.</p>
       : <ul className="mt-3 divide-y divide-line">

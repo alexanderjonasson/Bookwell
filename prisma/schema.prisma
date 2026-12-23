@@ -52,6 +52,21 @@ model Booking {
   @@index([userId])
 }
 
+// A booked time the admin cancelled. The time and its booking are deleted, so
+// this keeps what the customer needs to be told
+model CancelledTime {
+  id          Int      @id @default(autoincrement())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  serviceName String
+  startsAt    DateTime
+  endsAt      DateTime
+  message     String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+}
+
 // One row per wrong password, to slow down password guessing (see sign-in-limit.ts)
 model SignInFailure {
   id        Int      @id @default(autoincrement())
@@ -62,17 +77,18 @@ model SignInFailure {
 }
 
 model User {
-  id            String    @id
-  name          String
-  email         String
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  role          String    @default("customer")
-  sessions      Session[]
-  accounts      Account[]
-  bookings      Booking[]
+  id             String          @id
+  name           String
+  email          String
+  emailVerified  Boolean         @default(false)
+  image          String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  role           String          @default("customer")
+  sessions       Session[]
+  accounts       Account[]
+  bookings       Booking[]
+  cancelledTimes CancelledTime[]
 
   @@unique([email])
   @@map("user")
