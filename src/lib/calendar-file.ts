@@ -31,7 +31,9 @@ export function createBookingIcs(booking: CalendarBooking, siteUrl: string) {
     "PRODID:-//Bookwell//Booking//EN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    `UID:booking-${booking.id}@bookwell`,
+    // With the start time: ids are used again when the demo resets, and a
+    // calendar replaces an event that has the same UID
+    `UID:booking-${booking.id}-${icsTime(booking.startsAt)}@bookwell`,
     `DTSTAMP:${icsTime(new Date())}`,
     `DTSTART:${icsTime(booking.startsAt)}`,
     `DTEND:${icsTime(booking.endsAt)}`,
