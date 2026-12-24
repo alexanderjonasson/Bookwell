@@ -79,7 +79,8 @@ export default function LandingPage() {
             decide which services and times there are. This one belongs to a career coach.
           </p>
 
-          <Suspense>
+          {/* Room for the demo's four services, so the page doesn't jump */}
+          <Suspense fallback={<div aria-hidden="true" className="mt-10 h-[154px]" />}>
             <Services />
           </Suspense>
 

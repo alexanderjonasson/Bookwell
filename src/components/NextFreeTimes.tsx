@@ -73,7 +73,7 @@ export async function NextFreeTimes() {
   );
 }
 
-// Same size as the real thing, so the page doesn't jump when it arrives
+// About the size of the real thing, so the page doesn't jump when it arrives
 export function NextFreeTimesFallback() {
-  return <div aria-hidden="true" className="h-[30rem]" />;
+  return <div aria-hidden="true" className="h-[37.5rem]" />;
 }
