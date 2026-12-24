@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { parseId } from "@/lib/bookings";
 import { requireAdmin } from "@/lib/dal";
 import { parseService, type ServiceValues } from "@/lib/services";
 
@@ -38,8 +39,8 @@ export async function createService(
 export async function removeService(formData: FormData) {
   await requireAdmin();
 
-  const id = Number(formData.get("id"));
-  if (!Number.isInteger(id)) return;
+  const id = parseId(formData.get("id"));
+  if (id === null) return;
 
   await prisma.service.updateMany({
     where: { id },

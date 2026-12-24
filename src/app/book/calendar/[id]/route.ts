@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { parseId } from "@/lib/bookings";
 import { getSession } from "@/lib/dal";
 import { createBookingIcs } from "@/lib/calendar-file";
 
@@ -7,10 +8,10 @@ export async function GET(request: Request, { params }: RouteContext<"/book/cale
   const session = await getSession();
   if (!session) return new Response("Sign in to see your bookings", { status: 401 });
 
-  const id = Number((await params).id);
+  const id = parseId((await params).id);
   // userId in the where clause: you can only download your own bookings
   const booking =
-    Number.isInteger(id) ?
+    id !== null ?
       await prisma.booking.findFirst({
         where: { id, userId: session.user.id },
         include: { timeSlot: { include: { service: true } } },

@@ -130,11 +130,14 @@ test("a customer is told when someone else booked the time first", async ({
 test("a booking page for a time that is gone says so", async ({ page }) => {
   await signUp(page, "Kim Customer", "kim@example.test");
 
-  await page.goto("/book/9999");
+  // The last one is larger than any id the database can hold
+  for (const id of ["9999", "999999999999"]) {
+    await page.goto(`/book/${id}`);
 
-  await expect(
-    page.getByRole("heading", { name: "This time is no longer available" }),
-  ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "This time is no longer available" }),
+    ).toBeVisible();
+  }
 });
 
 test("a signed out visitor is sent to sign in from a booking page", async ({
