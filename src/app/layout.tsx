@@ -54,7 +54,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <DemoBanner />
-        <Suspense fallback={<div className="h-16 border-b border-line bg-surface" />}>
+        {/* As high as the header, so the page doesn't jump when it arrives */}
+        <Suspense fallback={<div className="h-[57px]" />}>
           <Header />
         </Suspense>
         <div id="main" className="flex flex-1 flex-col">
