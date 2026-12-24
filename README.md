@@ -46,7 +46,7 @@ flowchart LR
 
 ## Tests
 
-57 unit tests for the rules (validation, time zones, calendar weeks, calendar files) and 41 Playwright tests that run against a production build with its own database: booking, cancelling, two customers going for the same time, roles, and axe-core accessibility checks of every main page in both themes. All of it runs in GitHub Actions on every pull request.
+Unit tests cover the rules (validation, time zones, calendar weeks, calendar files), and Playwright tests run against a production build with its own database: booking, cancelling, two customers going for the same time, roles, and axe-core accessibility checks of every main page in both themes. All of it runs in GitHub Actions on every pull request.
 
 The screenshots and the GIF above are made by Playwright too (`npm run readme-images`), so they're easy to keep up to date.
 
