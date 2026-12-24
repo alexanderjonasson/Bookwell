@@ -16,7 +16,7 @@ describe("createBookingIcs", () => {
     expect(ics).toContain("DTSTART:20261207T080000Z\r\n");
     expect(ics).toContain("DTEND:20261207T090000Z\r\n");
     expect(ics).toContain("SUMMARY:Interview practice\r\n");
-    expect(ics).toContain("UID:booking-7@bookwell\r\n");
+    expect(ics).toContain("UID:booking-7-20261207T080000Z@bookwell\r\n");
     expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
   });
 
