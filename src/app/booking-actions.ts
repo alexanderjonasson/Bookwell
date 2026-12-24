@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/dal";
-import { MAX_UPCOMING_BOOKINGS, parseBooking } from "@/lib/bookings";
+import { MAX_UPCOMING_BOOKINGS, parseBooking, parseId } from "@/lib/bookings";
 import { sendBookingConfirmation } from "@/lib/email";
 import { siteUrl } from "@/lib/site-url";
 
@@ -100,8 +100,8 @@ export async function bookTimeSlot(
 export async function cancelBooking(formData: FormData) {
   const session = await requireUser();
 
-  const id = Number(formData.get("id"));
-  if (!Number.isInteger(id)) return;
+  const id = parseId(formData.get("id"));
+  if (id === null) return;
 
   // userId in the where clause: you can only cancel your own bookings.
   // A page left open can still show a booking that has started since

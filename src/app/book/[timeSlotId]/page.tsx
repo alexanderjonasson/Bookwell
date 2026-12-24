@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
+import { parseId } from "@/lib/bookings";
 import { requireUser } from "@/lib/dal";
 import { prisma } from "@/lib/prisma";
 import { formatTimeSlot } from "@/lib/format";
@@ -18,13 +19,13 @@ async function BookingContent({
 }) {
   await connection();
   const { timeSlotId } = await params;
-  const id = Number(timeSlotId);
+  const id = parseId(timeSlotId);
   await requireUser(`/sign-in?time=${id}`);
 
   // Only a time that is still free, in the future and for an offered
   // service can be booked
   const timeSlot =
-    Number.isInteger(id) ?
+    id !== null ?
       await prisma.timeSlot.findFirst({
         where: {
           id,

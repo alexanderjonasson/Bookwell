@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { maxNoteLength } from "@/lib/bookings";
+import { maxNoteLength, parseId } from "@/lib/bookings";
 import { requireAdmin } from "@/lib/dal";
 import { isOverlappingTimeError } from "@/lib/db-errors";
 import {
@@ -74,8 +74,8 @@ export async function createTimeSlot(
 export async function deleteTimeSlot(formData: FormData) {
   await requireAdmin();
 
-  const id = Number(formData.get("id"));
-  if (!Number.isInteger(id)) return;
+  const id = parseId(formData.get("id"));
+  if (id === null) return;
 
   // Only free times: deleting a booked one would delete the booking with it,
   // and nobody would tell the customer. Checked here, since the page may be old.
@@ -95,8 +95,8 @@ export async function cancelBookedTime(formData: FormData) {
 
   // The booking's id, not the time's: if this customer has cancelled and
   // someone else booked since the page was opened, their booking is left alone
-  const id = Number(formData.get("bookingId"));
-  if (!Number.isInteger(id)) return;
+  const id = parseId(formData.get("bookingId"));
+  if (id === null) return;
   // The form stops at the same length, so only a hand-made request is cut
   const message = String(formData.get("message") ?? "").trim().slice(0, maxNoteLength) || null;
 
